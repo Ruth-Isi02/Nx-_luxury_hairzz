@@ -1,7 +1,19 @@
-<title>NX Luxury Hairs</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NX Luxury Hairs | Wigs, Bundles, Closures &amp; Frontals</title>
+<meta name="description" content="NX Luxury Hairs: luxury wigs, bundles, closures and frontals. Choose your length, colour and lace, and pay in naira, dollars or cedis.">
+<meta name="theme-color" content="#16110e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NX Luxury Hairs">
+<meta property="og:description" content="Luxury wigs, bundles, closures and frontals. Pay in naira, dollars or cedis.">
+<meta property="og:image" content="https://ruth-isi02.github.io/Nx_luxury_hairzz/media/hero.jpg">
+<link rel="icon" href="media/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* Layout: black announcement bar, floating pill header with currency switch, oversized word-reveal hero with rotating gold Shop Now badge, bento collections, product grid with tilt cards, black reel stage, gold Instagram band, black footer. Peach + white base, gold and black accents, single light look by choice. */
 :root{
   --bg:#fff9f4; --white:#ffffff; --peach:#ffe3d1; --peach2:#ffc7a3; --peach3:#ffab7d;
@@ -53,6 +65,10 @@ p{margin:0}
 .top-track span::after{content:"✦";margin-left:2.4rem;color:var(--peach2)}
 @keyframes slide{to{transform:translateX(-50%)}}
 
+/* sale bar */
+.sale-bar{background:var(--gold-grad);color:var(--ink);text-align:center;font:800 14px/1.3 var(--display);letter-spacing:.04em;padding:10px 16px}
+.price s{font-size:.62em;color:var(--mute);font-weight:700;margin-right:4px}
+.add[disabled]{background:#e6ddd5;color:#8a7c70;cursor:not-allowed;transform:none}
 /* header */
 header{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:80;margin-top:14px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 14px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:999px;box-shadow:0 18px 40px -22px rgba(138,106,31,.6)}
@@ -330,9 +346,12 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 </style>
-
+</head>
+<body>
 <div class="progress" aria-hidden="true"></div>
 <div class="top" aria-hidden="true"><div class="top-track"><span>Shop in ₦ · $ · GH₵</span><span>New drops weekly</span><span>Wigs · Bundles · Frontals</span><span>Luxury you can wear daily</span><span>Shop in ₦ · $ · GH₵</span><span>New drops weekly</span><span>Wigs · Bundles · Frontals</span><span>Luxury you can wear daily</span></div></div>
+
+<div class="sale-bar" id="saleBar" role="status" hidden></div>
 
 <header><div class="wrap"><div class="bar">
   <a class="logo" href="#top" aria-label="NX Luxury Hairs home">
@@ -472,12 +491,13 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
   </div>
 </aside>
 
+<script src="config.js"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
 /* Paystack public key (safe to publish). Swap for the pk_live_ key when the account goes live. Never put the secret key here. */
 const PAYSTACK_KEY = "pk_test_91e6700b081fe9514c387b8f2f8478bbeff3e6c5";
 /* WhatsApp: put the shop number here in international format with no plus or spaces, e.g. "2348012345678". */
-const WHATSAPP_NUMBER = "2349135968129";
+let WHATSAPP_NUMBER = "234XXXXXXXXXX";
 /* Exchange rates (mid-market, checked 10 Nov 2026). Update these when rates move. */
 const USD_IN_NGN = 1359, USD_IN_GHS = 11.62;
 const RATES = { NGN:1, USD:1/USD_IN_NGN, GHS:USD_IN_GHS/USD_IN_NGN };
@@ -510,7 +530,7 @@ const OPT = {
 };
 const W = {style:"wig",piece:"frontal",size:"13x4",len:18,gram:200,colour:"Natural black"};
 const B = {style:"bundles",piece:"none",size:null,len:18,gram:100,colour:"Natural black"};
-const PRODUCTS = [
+let PRODUCTS = [
   {id:1,name:"Body Wave Lace Wig",cat:"wigs",cats:["wigs","colored"],price:185000,tag:"Best seller",img:M+"body.jpg",p:"gold",type:"wave",def:{...W,colour:"Chestnut"}},
   {id:2,name:"Deep Wave Lace Wig",cat:"wigs",cats:["wigs"],price:215000,tag:"New",img:M+"deep.jpg",p:"brown",type:"deep",def:{...W}},
   {id:3,name:"Bone Straight Wig",cat:"wigs",cats:["wigs"],price:195000,tag:"",img:M+"bonestraight.jpg",p:"black",type:"straight",def:{...W,len:12}},
@@ -530,6 +550,55 @@ const REELS = [
 const $=(s,r=document)=>r.querySelector(s);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+/* ===== Shop data from Supabase: products, sale, option prices, WhatsApp number, orders. Uses the built-in list when config.js is empty. ===== */
+const CFG=window.NX||{},SB_ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const SHOP={sale:{on:false,percent:0,text:""},shop:{}};
+const sbHead=()=>({apikey:CFG.supabaseKey,"Content-Type":"application/json"});
+async function sbGet(path){const r=await fetch(CFG.supabaseUrl+"/rest/v1/"+path,{headers:sbHead()});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+async function sbInsert(table,row){const r=await fetch(CFG.supabaseUrl+"/rest/v1/"+table,{method:"POST",headers:{...sbHead(),Prefer:"return=minimal"},body:JSON.stringify(row)});if(!r.ok)throw new Error("HTTP "+r.status)}
+const ART={wigs:["gold","wave"],bundles:["brown","curly"],closures:["gold","deep"],colored:["burg","curly"]};
+function fromRow(r){
+  const kind=r.kind||"wig",colour=r.def_colour||"Natural black";
+  const def=kind==="bundles"?{...B,colour}:kind==="piece"?{style:null,piece:"frontal",size:"13x4",len:18,gram:null,colour}:{...W,colour};
+  const [pc,ty]=ART[r.category]||["gold","wave"];
+  return {id:r.id,name:r.name,cat:r.category,cats:(r.cats&&r.cats.length)?r.cats:[r.category],price:+r.price,sale_price:r.sale_price?+r.sale_price:null,tag:r.tag||"",img:r.img||"",p:pc,type:ty,piece:kind==="piece",def,sold_out:!!r.sold_out};
+}
+function applyOptions(o){
+  if(!o)return;
+  if(o.lengths)OPT.lengths=OPT.lengths.map(([l,x])=>[l,o.lengths[l]!=null?+o.lengths[l]:x]);
+  if(o.grams)OPT.grams=OPT.grams.map(([g,x])=>[g,o.grams[g]!=null?+o.grams[g]:x]);
+  if(o.style)Object.keys(OPT.style).forEach(k=>{if(o.style[k]!=null)OPT.style[k]=+o.style[k]});
+  if(o.piece)Object.keys(OPT.piece).forEach(k=>{if(o.piece[k]!=null)OPT.piece[k]=+o.piece[k]});
+  if(o.sizes)["closure","frontal"].forEach(t=>{OPT.sizes[t]=OPT.sizes[t].map(([s,x])=>[s,o.sizes[s]!=null?+o.sizes[s]:x])});
+  if(o.colours)OPT.colours.forEach(c=>{if(o.colours[c.n]!=null)c.x=+o.colours[c.n]});
+  buildLookups();
+}
+async function loadShop(){
+  try{
+    const [rows,sets]=await Promise.all([sbGet("products?active=eq.true&order=id.asc&select=*"),sbGet("settings?select=*")]);
+    PRODUCTS=rows.map(fromRow);
+    sets.forEach(s=>{if(s.key==="sale")SHOP.sale={...SHOP.sale,...s.value};if(s.key==="shop")SHOP.shop=s.value||{};if(s.key==="options")applyOptions(s.value)});
+  }catch(e){console.warn("Using the built-in product list",e)}
+}
+const salePrice=p=>{
+  if(!SHOP.sale.on)return null;
+  if(p.sale_price&&p.sale_price<p.price)return p.sale_price;
+  const pc=+SHOP.sale.percent||0;return pc>0?Math.round(p.price*(100-pc)/100/100)*100:null;
+};
+const basePrice=p=>salePrice(p)??p.price;
+const wasOf=p=>salePrice(p)?p.price:0;
+const tagOf=p=>p.sold_out?"Sold out":(salePrice(p)?"Sale":p.tag);
+const priceHTML=(b,w)=>w?`<s>${fmt(w)}</s> ${fmt(b)}`:fmt(b);
+function applyShop(){
+  const s=SHOP.sale,bar=$("#saleBar");
+  if(s.on){bar.textContent=s.text||("Sale on now: "+s.percent+"% off");bar.hidden=false}else bar.hidden=true;
+  updateWa();
+}
+function updateWa(){
+  if(SHOP.shop&&SHOP.shop.whatsapp)WHATSAPP_NUMBER=String(SHOP.shop.whatsapp).replace(/\D/g,"");
+  const el=$("#waSmall");if(el&&waReady())el.textContent="+"+WHATSAPP_NUMBER.replace(/^(\d{3})(\d{3})(\d{3})(\d+)$/,"$1 $2 $3 $4");
+}
 
 /* seeded hair-strand art */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -557,7 +626,8 @@ function drawHair(cv,o,t=0){
 function paintAll(){document.querySelectorAll("canvas[data-art]").forEach(cv=>drawHair(cv,JSON.parse(cv.dataset.art)))}
 
 /* render */
-const IMG=(src,cls="slot-media",pos="")=>`<img class="${cls}" src="${src}" alt="" loading="lazy" ${pos?`style="object-position:${pos}"`:""} onerror="this.remove()">`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IMG=(src,cls="slot-media",pos="")=>`<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" ${pos?`style="object-position:${pos}"`:""} onerror="this.remove()">`;
 $("#cats").innerHTML=CATS.map((c,i)=>`<a class="cat" href="#shop" data-f="${c.id}"><canvas data-art='${JSON.stringify({p:c.p,type:c.type,seed:i+3,count:i===0?60:34})}'></canvas>${IMG(c.img,"cm",c.pos)}<span class="go">→</span><div><h3>${c.name}</h3><span>${c.note}</span></div></a>`).join("");
 $("#chips").innerHTML=[{id:"all",name:"All"},...CATS].map(c=>`<button class="chip" data-f="${c.id}" aria-pressed="${c.id==="all"}">${c.name}</button>`).join("");
 const wish=new Set(),cart=[];let filter="all";
@@ -565,8 +635,8 @@ const pById=id=>PRODUCTS.find(x=>x.id===id);
 function renderGrid(){
   const list=PRODUCTS.filter(p=>filter==="all"||p.cats.includes(filter));
   $("#grid").innerHTML=list.map(p=>`
-  <article class="card"><div class="slot">${p.tag?`<span class="tag">${p.tag}</span>`:""}<button class="heart" data-w="${p.id}" aria-pressed="${wish.has(p.id)}" aria-label="Save ${p.name}">${wish.has(p.id)?"♥":"♡"}</button><canvas data-art='${JSON.stringify({p:p.p,type:p.type,seed:p.id*11})}'></canvas>${IMG(p.img,"slot-media","50% 20%")}<button class="quick" data-a="${p.id}" tabindex="-1">Select options +</button></div>
-  <div class="info"><small>${CATS.find(c=>c.id===p.cat).name}</small><h3>${p.name}</h3><div class="buy"><span class="price" data-base="${p.price}">${fmt(p.price)}</span><button class="add" data-a="${p.id}">Select options</button></div></div></article>`).join("")
+  <article class="card"><div class="slot">${tagOf(p)?`<span class="tag">${esc(tagOf(p))}</span>`:""}<button class="heart" data-w="${p.id}" aria-pressed="${wish.has(p.id)}" aria-label="Save ${esc(p.name)}">${wish.has(p.id)?"♥":"♡"}</button><canvas data-art='${JSON.stringify({p:p.p,type:p.type,seed:p.id*11})}'></canvas>${IMG(p.img,"slot-media","50% 20%")}${p.sold_out?"":`<button class="quick" data-a="${p.id}" tabindex="-1">Select options +</button>`}</div>
+  <div class="info"><small>${CATS.find(c=>c.id===p.cat).name}</small><h3>${esc(p.name)}</h3><div class="buy"><span class="price" data-base="${basePrice(p)}"${wasOf(p)?` data-was="${p.price}"`:""}>${priceHTML(basePrice(p),wasOf(p))}</span>${p.sold_out?`<button class="add" disabled>Sold out</button>`:`<button class="add" data-a="${p.id}">Select options</button>`}</div></div></article>`).join("")
   +(filter==="all"?`<article class="card custom"><small class="eyebrow" style="color:var(--gold2)">Custom order</small><h3>Want something else?</h3><p>Tell us the texture, colour, length and lace and we will quote it on WhatsApp.</p><a class="btn btn-gold" data-wa data-msg="Hi NX Luxury Hairs, I would like a custom order." href="#">Chat on WhatsApp</a></article>`:"");
   paintAll();bindTilt();
 }
@@ -595,12 +665,12 @@ $("#reelPrev").onclick=()=>reelRow.scrollBy({left:-reelStep(),behavior:"smooth"}
 $("#reelNext").onclick=()=>reelRow.scrollBy({left:reelStep(),behavior:"smooth"});
 
 /* WhatsApp links */
-const waReady=!/X/i.test(WHATSAPP_NUMBER);
+const waReady=()=>!/X/i.test(WHATSAPP_NUMBER)&&/\d{8,}/.test(WHATSAPP_NUMBER);
 const waUrl=m=>`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(m)}`;
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-wa]");if(!a)return;
   e.preventDefault();
-  if(!waReady){toast("WhatsApp number not set yet. Add it at the top of the script.",5000);return}
+  if(!waReady()){toast("WhatsApp is not set up yet.",4000);return}
   window.open(waUrl(a.dataset.msg||"Hi NX Luxury Hairs, I have a question."),"_blank","noopener");
 });
 
@@ -608,7 +678,7 @@ document.addEventListener("click",e=>{
 function setCur(c){
   state.cur=c;try{localStorage.setItem("nx-cur",c)}catch(e){}
   document.querySelectorAll("[data-cur]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cur===c));
-  document.querySelectorAll(".price[data-base]").forEach(p=>{p.textContent=fmt(+p.dataset.base);p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")});
+  document.querySelectorAll(".price[data-base]").forEach(p=>{p.innerHTML=priceHTML(+p.dataset.base,+p.dataset.was||0);p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")});
   renderCart(false);
   $("#rate").textContent=c==="NGN"?"Prices are set in naira.":`Converted from naira at ₦${USD_IN_NGN.toLocaleString()} per $1`+(c==="GHS"?` and GH₵${USD_IN_GHS} per $1.`:".");
   $("#checkout").textContent=`Checkout in ${NAMES[c]}`;
@@ -616,12 +686,13 @@ function setCur(c){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cur]");if(b){setCur(b.dataset.cur);toast(`Showing prices in ${NAMES[b.dataset.cur]}`)}});
 
 /* options sheet */
-const LEN=Object.fromEntries(OPT.lengths),GRM=Object.fromEntries(OPT.grams),COL=Object.fromEntries(OPT.colours.map(c=>[c.n,c])),
-  SZ=Object.fromEntries([...OPT.sizes.closure,...OPT.sizes.frontal]);
+let LEN,GRM,COL,SZ;
+function buildLookups(){LEN=Object.fromEntries(OPT.lengths);GRM=Object.fromEntries(OPT.grams);COL=Object.fromEntries(OPT.colours.map(c=>[c.n,c]));SZ=Object.fromEntries([...OPT.sizes.closure,...OPT.sizes.frontal])}
+buildLookups();
 const sheet=$("#sheet");let sh=null;
 function unit(p,o){
   const d=p.def,g=(m,a,b)=>(m[a]||0)-(m[b]||0);
-  return p.price+g(OPT.style,o.style,d.style)+g(OPT.piece,o.piece,d.piece)+g(SZ,o.size,d.size)+g(LEN,o.len,d.len)+g(GRM,o.gram,d.gram)+(COL[o.colour].x-COL[d.colour].x);
+  return basePrice(p)+g(OPT.style,o.style,d.style)+g(OPT.piece,o.piece,d.piece)+g(SZ,o.size,d.size)+g(LEN,o.len,d.len)+g(GRM,o.gram,d.gram)+(COL[o.colour].x-COL[d.colour].x);
 }
 function optText(p,o){
   const a=[];
@@ -643,7 +714,7 @@ function renderSheet(){
   const sizes=o.piece==="none"?[]:OPT.sizes[o.piece];
   if(sizes.length)html+=`<div class="og"><h4>Lace size <em>${o.size}</em></h4><div class="opts">${sizes.map(([s])=>btn("size",s,s.replace("x","×"))).join("")}</div></div>`;
   html+=`<div class="og"><h4>Colour <em>${o.colour}</em></h4><div class="opts">${OPT.colours.map(c=>`<button class="sw" style="--c:${c.c}" data-o="colour" data-v="${c.n}" aria-pressed="${o.colour===c.n}" aria-label="${c.n}" title="${c.n}"></button>`).join("")}</div></div>`;
-  html+=`<div class="og"><h4>Length <em>${o.len}″</em></h4><div class="opts">${OPT.lengths.map(([l])=>btn("len",l,l+"″",""," "+(o.len===l)).replace('aria-pressed=" ','aria-pressed="')).join("")}</div></div>`;
+  html+=`<div class="og"><h4>Length <em>${o.len}″</em></h4><div class="opts">${OPT.lengths.map(([l])=>btn("len",l,l+"″")).join("")}</div></div>`;
   if(o.gram)html+=`<div class="og"><h4>Weight <em>${o.gram}g</em></h4><div class="opts">${OPT.grams.map(([g])=>btn("gram",g,g+"g")).join("")}</div></div>`;
   $("#shOpts").innerHTML=html;
   $("#shSum").textContent=optText(p,o);
@@ -652,7 +723,7 @@ function renderSheet(){
   $("#shWa").dataset.msg=`Hi NX Luxury Hairs, I am interested in the ${p.name}: ${optText(p,o)}. Is it available?`;
 }
 function openSheet(id){
-  const p=pById(id);sh={p,o:{...p.def},qty:1};
+  const p=pById(id);if(!p||p.sold_out)return;sh={p,o:{...p.def},qty:1};
   $("#shName").textContent=p.name;$("#shCat").textContent=CATS.find(c=>c.id===p.cat).name;
   $("#shImg").src=p.img;$("#shThumb").src=p.img;
   renderSheet();sheet.classList.add("on");scrim.classList.add("on");sheet.setAttribute("aria-hidden","false");
@@ -663,7 +734,7 @@ sheet.addEventListener("click",e=>{
   const b=e.target.closest("[data-o]");if(!b||!sh)return;
   const k=b.dataset.o;let v=b.dataset.v;if(k==="len"||k==="gram")v=+v;
   sh.o[k]=v;
-  if(k==="style"){if(v==="wig"&&sh.o.piece==="none")sh.o.piece="frontal";if(v==="bundles"&&!sh.p.def.piece)sh.o.piece=sh.o.piece}
+  if(k==="style"){if(v==="wig"&&sh.o.piece==="none")sh.o.piece="frontal"}
   if(k==="piece"){sh.o.size=v==="none"?null:OPT.sizes[v][0][0]}
   renderSheet();
 });
@@ -685,7 +756,7 @@ function openCart(o){drawer.classList.toggle("on",o);scrim.classList.toggle("on"
 function renderCart(pulse=true){
   let n=0,sub=0;const html=[];
   cart.forEach((l,i)=>{const p=pById(l.id);n+=l.qty;sub+=l.qty*l.unit;
-    html.push(`<div class="line"><div class="slot"><canvas data-art='${JSON.stringify({p:p.p,type:p.type,seed:p.id*11,count:16})}'></canvas>${IMG(p.img,"slot-media","50% 20%")}</div><div><h4>${p.name}</h4><div class="opt">${optText(p,l.o)}</div><div class="qty"><button data-qi="${i}" data-qd="-1" aria-label="Fewer">−</button><b>${l.qty}</b><button data-qi="${i}" data-qd="1" aria-label="More">+</button></div></div><div class="p">${fmt(l.qty*l.unit)}</div></div>`)});
+    html.push(`<div class="line"><div class="slot"><canvas data-art='${JSON.stringify({p:p.p,type:p.type,seed:p.id*11,count:16})}'></canvas>${IMG(p.img,"slot-media","50% 20%")}</div><div><h4>${esc(p.name)}</h4><div class="opt">${optText(p,l.o)}</div><div class="qty"><button data-qi="${i}" data-qd="-1" aria-label="Fewer">−</button><b>${l.qty}</b><button data-qi="${i}" data-qd="1" aria-label="More">+</button></div></div><div class="p">${fmt(l.qty*l.unit)}</div></div>`)});
   $("#lines").innerHTML=html.join("")||`<p class="empty">Your cart is empty. Pick something loud.</p>`;
   $("#sub").textContent=fmt(sub);const c=$("#count");c.textContent=n;
   if(pulse){c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}
@@ -704,20 +775,28 @@ document.addEventListener("click",e=>{
 $("#openCart").onclick=()=>openCart(true);$("#closeCart").onclick=()=>openCart(false);
 scrim.onclick=()=>{openCart(false);closeSheet()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){openCart(false);closeSheet()}});
-$("#coForm").addEventListener("submit",e=>{
+$("#coForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!cart.length){toast("Add something to your cart first");return}
   if(typeof PaystackPop==="undefined"){toast("Payment opens on the live website. Open the hosted link to pay.",5000);return}
   const cur=state.cur,f=k=>$("#"+k).value.trim();
   let total=0;const items=[];
-  cart.forEach(l=>{const p=pById(l.id);total+=l.qty*l.unit;items.push(l.qty+" x "+p.name+" ("+optText(p,l.o)+")")});
+  const lines=[];
+  cart.forEach(l=>{const p=pById(l.id);total+=l.qty*l.unit;items.push(l.qty+" x "+p.name+" ("+optText(p,l.o)+")");lines.push({name:p.name,options:optText(p,l.o),qty:l.qty,unit:l.unit})});
+  const ref="NX-"+Date.now(),minor=Math.round(total*RATES[cur]*100);
+  if(SB_ON){
+    const btn=$("#checkout"),label=btn.textContent;btn.disabled=true;btn.textContent="Starting payment...";
+    try{await sbInsert("orders",{ref,name:f("coName"),email:f("coEmail"),phone:f("coPhone"),address:f("coAddr"),city:f("coCity"),country:f("coCountry"),currency:cur,total_ngn:total,expected_minor:minor,items:lines})}
+    catch(err){btn.disabled=false;btn.textContent=label;toast("We could not start your order. Check your connection and try again.",5000);return}
+    btn.disabled=false;btn.textContent=label;
+  }
   const field=(n,v,val)=>({display_name:n,variable_name:v,value:val});
   PaystackPop.setup({
     key:PAYSTACK_KEY,
     email:f("coEmail"),
-    amount:Math.round(total*RATES[cur]*100),
+    amount:minor,
     currency:cur,
-    ref:"NX-"+Date.now(),
+    ref:ref,
     metadata:{custom_fields:[
       field("Name","name",f("coName")),field("Phone","phone",f("coPhone")),
       field("Address","address",f("coAddr")),field("City","city",f("coCity")),
@@ -761,7 +840,12 @@ document.querySelectorAll("[data-count]").forEach(el=>{
   (function tick(now){const k=Math.min(Math.max((now-t0)/1200,0),1);el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick)})(performance.now());
   setTimeout(()=>{el.textContent=end},2400);
 });
-renderGrid();setCur(state.cur);
+(async function boot(){
+  setCur(state.cur);
+  if(SB_ON){$("#grid").innerHTML=`<p class="empty" style="grid-column:1/-1">Loading the shop...</p>`;await loadShop()}
+  applyShop();renderGrid();setCur(state.cur);
+})();
 addEventListener("resize",paintAll);
-if(waReady)$("#waSmall").textContent="+"+WHATSAPP_NUMBER.replace(/^(\d{3})(\d{3})(\d{3})(\d+)$/,"$1 $2 $3 $4");
 </script>
+</body>
+</html>
