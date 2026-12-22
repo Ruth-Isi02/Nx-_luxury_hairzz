@@ -519,6 +519,7 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
     <div class="pm" id="pmBox"></div>
     <div class="total"><span>Subtotal</span><span id="sub">₦0</span></div>
     <p class="rate" id="rate"></p>
+    <div id="cap" style="margin:12px 0 0;min-height:0"></div>
     <button class="btn btn-dark" id="checkout" type="submit">Checkout</button>
     <p class="secure">Your details are only used to deliver your order.</p>
   </form>
@@ -587,7 +588,7 @@ let PRODUCTS = [
   {id:7,name:"Curly Bundles, Set of 3",cat:"bundles",cats:["bundles"],price:165000,tag:"Best seller",img:M+"loose-wave.jpg",p:"brown",type:"curly",def:{...B}},
   {id:8,name:"HD Lace Frontal 13x4",cat:"closures",cats:["closures"],price:125000,tag:"",img:M+"frontal-13x4.jpg",p:"gold",type:"deep",piece:true,def:{style:null,piece:"frontal",size:"13x4",len:18,gram:null,colour:"Natural black"}}
 ];
-const REELS = [
+let REELS = [
   {v:5,t:"Install day",s:"Fresh unit, salon chair"},
   {v:4,t:"Colour reveal",s:"Ginger waves"},
   {v:6,t:"Wig on, glow up",s:"The final look"},
@@ -601,10 +602,9 @@ const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
 
 /* ===== Shop data from Supabase: products, sale, option prices, WhatsApp number, orders. Uses the built-in list when config.js is empty. ===== */
 const CFG=window.NX||{},SB_ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
-const SHOP={sale:{on:false,percent:0,text:""},shop:{},pay:{}};
+const SHOP={sale:{on:false,percent:0,text:""},shop:{},pay:{},brand:{}};
 const sbHead=()=>({apikey:CFG.supabaseKey,"Content-Type":"application/json"});
 async function sbGet(path){const r=await fetch(CFG.supabaseUrl+"/rest/v1/"+path,{headers:sbHead()});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
-async function sbInsert(table,row){const r=await fetch(CFG.supabaseUrl+"/rest/v1/"+table,{method:"POST",headers:{...sbHead(),Prefer:"return=minimal"},body:JSON.stringify(row)});if(!r.ok)throw new Error("HTTP "+r.status)}
 const ART={wigs:["gold","wave"],bundles:["brown","curly"],closures:["gold","deep"],colored:["burg","curly"]};
 function fromRow(r){
   const kind=r.kind||"wig",colour=r.def_colour||"Natural black";
@@ -626,7 +626,7 @@ async function loadShop(){
   try{
     const [rows,sets]=await Promise.all([sbGet("products?active=eq.true&order=id.asc&select=*"),sbGet("settings?select=*")]);
     PRODUCTS=rows.map(fromRow);
-    sets.forEach(s=>{if(s.key==="sale")SHOP.sale={...SHOP.sale,...s.value};if(s.key==="shop")SHOP.shop=s.value||{};if(s.key==="payments")SHOP.pay=s.value||{};if(s.key==="options")applyOptions(s.value)});
+    sets.forEach(s=>{if(s.key==="sale")SHOP.sale={...SHOP.sale,...s.value};if(s.key==="shop")SHOP.shop=s.value||{};if(s.key==="payments")SHOP.pay=s.value||{};if(s.key==="options")applyOptions(s.value);if(s.key==="reels"&&Array.isArray(s.value))REELS=s.value.filter(r=>r&&r.url).map(r=>({url:r.url,poster:r.poster||"",t:r.t||"",s:r.s||""}));if(s.key==="brand")SHOP.brand=s.value||{}});
   }catch(e){console.warn("Using the built-in product list",e)}
 }
 const salePrice=p=>{
@@ -641,7 +641,12 @@ const priceHTML=(b,w)=>w?`<s>${fmt(w)}</s> ${fmt(b)}`:fmt(b);
 function applyShop(){
   const s=SHOP.sale,bar=$("#saleBar");
   if(s.on){bar.textContent=s.text||("Sale on now: "+s.percent+"% off");bar.hidden=false}else bar.hidden=true;
-  updateWa();renderPay();
+  updateWa();renderPay();applyBrand();buildReels();
+}
+function applyBrand(){
+  const b=SHOP.brand||{};
+  if(b.logo){document.querySelectorAll(".logo-art").forEach(w=>{let i=w.querySelector("img");if(!i){i=document.createElement("img");i.alt="";w.appendChild(i)}i.onerror=null;i.src=b.logo});const ic=document.querySelector('link[rel="icon"]');if(ic)ic.href=b.logo}
+  if(b.wordmark||b.logo){const f=document.querySelector(".f-logo");if(f)f.src=b.wordmark||b.logo}
 }
 function updateWa(){
   if(SHOP.shop&&SHOP.shop.whatsapp)WHATSAPP_NUMBER=String(SHOP.shop.whatsapp).replace(/\D/g,"");
@@ -691,18 +696,22 @@ function renderGrid(){
   if(!list.length)$("#grid").innerHTML=`<p class="empty" style="grid-column:1/-1">${query?"No products match “"+esc(query)+"”.":"No products in this collection yet."}</p>`;
   paintAll();bindTilt();
 }
-$("#reelRow").innerHTML=REELS.map((r,i)=>`<div class="reel slot paused"><video muted loop playsinline preload="none" poster="${M}poster${r.v}.jpg" class="slot-media" aria-label="${r.t}"><source src="${M}vid${r.v}.mp4" type="video/mp4"></video><span class="play">▶</span><button class="mute" aria-label="Unmute">🔇</button><div class="reel-cap"><small>Reel ${i+1} · ${r.s}</small>${r.t}</div></div>`).join("");
+const reelHTML=()=>REELS.map((r,i)=>{const src=r.url||M+"vid"+r.v+".mp4",po=r.poster||(r.v?M+"poster"+r.v+".jpg":"");return `<div class="reel slot paused"><video muted loop playsinline preload="none"${po?` poster="${esc(po)}"`:""} class="slot-media" aria-label="${esc(r.t)}"><source src="${esc(src)}" type="video/mp4"></video><span class="play">▶</span><button class="mute" aria-label="Unmute">🔇</button><div class="reel-cap"><small>Reel ${i+1}${r.s?" · "+esc(r.s):""}</small>${esc(r.t)}</div></div>`}).join("");
 /* reels: play the ones in view, pause the rest */
 const reelRow=$("#reelRow");
 const reelIO=new IntersectionObserver(es=>es.forEach(en=>{
   const v=en.target.querySelector("video");
   if(en.isIntersecting&&en.intersectionRatio>=.6){if(!reduce&&!v.dataset.hold){v.play().catch(()=>{})}}else{v.pause()}
 }),{threshold:[0,.6,1]});
-reelRow.querySelectorAll(".reel").forEach(r=>{
-  const v=r.querySelector("video");
-  v.addEventListener("play",()=>r.classList.remove("paused"));v.addEventListener("pause",()=>r.classList.add("paused"));
-  reelIO.observe(r);
-});
+function buildReels(){
+  reelIO.disconnect();$("#reels").hidden=!REELS.length;reelRow.innerHTML=reelHTML();
+  reelRow.querySelectorAll(".reel").forEach(r=>{
+    const v=r.querySelector("video");
+    v.addEventListener("play",()=>r.classList.remove("paused"));v.addEventListener("pause",()=>r.classList.add("paused"));
+    reelIO.observe(r);
+  });
+}
+buildReels();
 reelRow.addEventListener("click",e=>{
   const r=e.target.closest(".reel");if(!r)return;const v=r.querySelector("video");
   if(e.target.closest(".mute")){
@@ -802,7 +811,7 @@ $("#shBuy").onclick=()=>{addFromSheet();closeSheet();openCart(true);setTimeout((
 /* cart */
 const drawer=$("#drawer"),scrim=$("#scrim");
 function toast(m,ms=2600){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),ms)}
-function openCart(o){drawer.classList.toggle("on",o);scrim.classList.toggle("on",o||sheet.classList.contains("on"));drawer.setAttribute("aria-hidden",!o);if(o){$("#doneBox").hidden=true;$("#coForm").hidden=false;refreshPay()}}
+function openCart(o){drawer.classList.toggle("on",o);scrim.classList.toggle("on",o||sheet.classList.contains("on"));drawer.setAttribute("aria-hidden",!o);if(o){$("#doneBox").hidden=true;$("#coForm").hidden=false;refreshPay();loadCaptcha()}}
 function renderCart(pulse=true){
   let n=0,sub=0;const html=[];
   cart.forEach((l,i)=>{const p=pById(l.id);n+=l.qty;sub+=l.qty*l.unit;
@@ -871,7 +880,7 @@ function payFlutterwave(row,items){
     payment_options:cur==="NGN"?"card,banktransfer,ussd":cur==="GHS"?"card,mobilemoneyghana":"card",
     customer:{email:row.email,phone_number:row.phone,name:row.name},
     meta:{address:row.address,city:row.city,country:row.country,items:items.join("; "),deliver_to:row.recipient?row.recipient.name+" "+row.recipient.phone:"",naira_total:String(row.total_ngn)},
-    customizations:{title:"NX Luxury Hairs",description:"Order "+row.ref,logo:new URL("media/logo.png",location.href).href},
+    customizations:{title:"NX Luxury Hairs",description:"Order "+row.ref,logo:(SHOP.brand&&SHOP.brand.logo)||new URL("media/logo.png",location.href).href},
     callback:function(d){
       try{modal.close()}catch(x){}
       if(d&&/success|complet/i.test(d.status||"")){finishOrder();openCart(false);toast("Payment received. Reference "+row.ref+". We will message you to confirm delivery.",8000)}
@@ -879,6 +888,24 @@ function payFlutterwave(row,items){
     },
     onclose:function(){toast("Payment window closed. Your cart is saved.")}
   });
+}
+/* ===== captcha (Cloudflare Turnstile) + server-side order creation ===== */
+let capId=null,capReady=false;
+function loadCaptcha(){
+  if(!SB_ON||!CFG.turnstileSiteKey||capReady)return;
+  const mount=()=>{if(!window.turnstile||capId!==null)return;capId=turnstile.render("#cap",{sitekey:CFG.turnstileSiteKey,theme:"light"});capReady=true};
+  if(window.turnstile)return mount();
+  const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=mount;document.head.appendChild(s);
+}
+async function createOrder(payload){
+  const cap=CFG.turnstileSiteKey&&window.turnstile&&capId!==null?turnstile.getResponse(capId):"";
+  if(CFG.turnstileSiteKey&&!cap)throw new Error("Please tick the \"I am human\" box first.");
+  let r;
+  try{r=await fetch(CFG.supabaseUrl+"/functions/v1/create-order",{method:"POST",headers:{apikey:CFG.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify({...payload,captcha:cap})})}
+  catch(e){throw new Error("We could not place your order. Check your connection and try again.")}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||"We could not place your order. Please try again.");
+  return j;
 }
 $("#coForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -889,15 +916,20 @@ $("#coForm").addEventListener("submit",async e=>{
   cart.forEach(l=>{const p=pById(l.id);total+=l.qty*l.unit;items.push(l.qty+" x "+p.name+" ("+optText(p,l.o)+")");lines.push({name:p.name,options:optText(p,l.o),qty:l.qty,unit:l.unit})});
   const gift=$("#giftOn").checked,recipient=gift?{name:f("giftName"),phone:f("giftPhone"),note:f("giftNote")}:null;
   if(gift&&(!recipient.name||!recipient.phone)){toast("Add the recipient's name and phone");return}
-  const ref="NX-"+Date.now(),minor=Math.round(total*RATES[cur]*100);
-  const row={ref,name:f("coName"),email:f("coEmail"),phone:f("coPhone"),address:f("coAddr"),city:f("coCity"),country:f("coCountry"),currency:cur,total_ngn:total,expected_minor:minor,items:lines,payment_method:method,recipient};
+  const details={name:f("coName"),email:f("coEmail"),phone:f("coPhone"),address:f("coAddr"),city:f("coCity"),country:f("coCountry")};
+  let row={ref:"NX-"+Date.now(),...details,currency:cur,total_ngn:total,expected_minor:Math.round(total*RATES[cur]*100),items:lines,payment_method:method,recipient};
   if(method==="flutterwave"&&typeof FlutterwaveCheckout==="undefined"){toast("Payment opens on the live website. Open the hosted link to pay.",5000);return}
   const btn=$("#checkout"),label=btn.textContent;
   if(SB_ON){
     btn.disabled=true;btn.textContent="Please wait...";
-    try{await sbInsert("orders",row)}catch(err){btn.disabled=false;btn.textContent=label;toast("We could not place your order. Check your connection and try again.",5000);return}
-    btn.disabled=false;btn.textContent=label;
+    try{
+      const r=await createOrder({...details,currency:cur,method,recipient,items:cart.map(l=>({id:l.id,o:l.o,qty:l.qty}))});
+      row={...row,ref:r.ref,currency:r.currency,total_ngn:r.total_ngn,expected_minor:r.expected_minor,items:r.items};total=r.total_ngn;
+      if(r.total_ngn!==cartTotal())toast("Prices were updated. Your total is now "+fmt(r.total_ngn,"NGN")+".",6000);
+    }catch(err){btn.disabled=false;btn.textContent=label;toast(err.message,6000);try{if(capId!==null)turnstile.reset(capId)}catch(x){}return}
+    btn.disabled=false;btn.textContent=label;try{if(capId!==null)turnstile.reset(capId)}catch(x){}
   }else if(method==="transfer"){toast("Bank transfer needs the shop database. Choose another option.",5000);return}
+  const ref=row.ref;
   if(method==="flutterwave"){payFlutterwave(row,items);return}
   if(method==="whatsapp"){window.open(waUrl(orderText(row,items)),"_blank","noopener");finishOrder();openCart(false);toast("Your order is ready in WhatsApp. Send the message to finish.",7000);return}
   const bk=SHOP.pay.transfer||{};
