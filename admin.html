@@ -186,6 +186,23 @@ h2.pg{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
           <button class="btn dark" id="shopSave">Save</button>
         </div>
         <div class="card wide">
+          <h3>Payments</h3>
+          <p>Choose how customers can pay. Customers also always get an "Order on WhatsApp" choice once the WhatsApp number is saved.</p>
+          <div class="cols" style="margin:0">
+            <div>
+              <label class="switch"><input type="checkbox" id="flwOn"> <span>Card, bank and USSD (Flutterwave)</span></label>
+              <div class="field"><label for="flwKey">Flutterwave public key</label><input id="flwKey" type="text" placeholder="FLWPUBK_TEST-..." autocomplete="off"><small>Starts with FLWPUBK. Safe to paste here. Never paste the secret key.</small></div>
+            </div>
+            <div>
+              <label class="switch"><input type="checkbox" id="trOn"> <span>Bank transfer</span></label>
+              <div class="field"><label for="trBank">Bank name</label><input id="trBank" type="text" autocomplete="off"></div>
+              <div class="field"><label for="trName">Account name</label><input id="trName" type="text" autocomplete="off"></div>
+              <div class="field"><label for="trNum">Account number</label><input id="trNum" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></div>
+            </div>
+          </div>
+          <button class="btn dark" id="paySave">Save payment settings</button>
+        </div>
+        <div class="card wide">
           <h3>Option prices</h3>
           <p>Each product's price is for an 18″ wig at 200g (bundles at 100g, closure or frontal as set on the product). These amounts in naira are added when a customer picks something else. Use a minus for cheaper options.</p>
           <div id="optBox"></div>
@@ -290,6 +307,7 @@ $$(".tab").forEach(t=>t.onclick=()=>tab(t.dataset.tab));
 
 /* ---------- ORDERS ---------- */
 let orders=[],ofilter="all";
+const PM={flutterwave:"Card / bank (Flutterwave)",transfer:"Bank transfer",whatsapp:"WhatsApp order"};
 const LBL={pending:"Awaiting payment",paid:"Paid",shipped:"Shipped",cancelled:"Cancelled"};
 const badge=s=>`<span class="badge b-${s}">${LBL[s]||s}</span>`;
 async function loadOrders(quiet){
@@ -303,7 +321,7 @@ function renderOrders(){
   const cnt=s=>s==="all"?orders.length:orders.filter(o=>o.status===s).length;
   $("#oChips").innerHTML=["all","paid","pending","shipped","cancelled"].map(s=>`<button class="chip" data-s="${s}" aria-pressed="${ofilter===s}">${s==="all"?"All":LBL[s]} (${cnt(s)})</button>`).join("");
   const list=orders.filter(o=>(ofilter==="all"||o.status===ofilter)&&(!q||[o.name,o.phone,o.ref,o.email].join(" ").toLowerCase().includes(q)));
-  $("#oList").innerHTML=list.length?list.map(o=>`<button class="orow" data-id="${o.id}"><span><span class="ref">${esc(o.ref)}</span><small>${when(o.created_at)}</small></span><span><b>${esc(o.name)}</b><small>${esc(o.city)}, ${esc(o.country)}</small></span><span><span class="tot">${money(o.expected_minor/100,o.currency)}</span><small>${naira(o.total_ngn)}</small></span><span>${badge(o.status)}</span></button>`).join(""):`<div class="empty">${orders.length?"No orders match.":"No orders yet. They show up here when customers check out."}</div>`;
+  $("#oList").innerHTML=list.length?list.map(o=>`<button class="orow" data-id="${o.id}"><span><span class="ref">${esc(o.ref)}</span><small>${when(o.created_at)}</small></span><span><b>${esc(o.name)}</b><small>${esc(o.city)}, ${esc(o.country)}${o.recipient?" · gift":""}</small></span><span><span class="tot">${money(o.expected_minor/100,o.currency)}</span><small>${naira(o.total_ngn)}</small></span><span>${badge(o.status)}</span></button>`).join(""):`<div class="empty">${orders.length?"No orders match.":"No orders yet. They show up here when customers check out."}</div>`;
 }
 $("#oChips").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){ofilter=b.dataset.s;renderOrders()}});
 $("#oSearch").addEventListener("input",renderOrders);
@@ -321,20 +339,26 @@ function paintOrder(confirmCancel){
   $("#oPanel").innerHTML=`
   <div class="panel-h"><div><h2>${esc(o.ref)}</h2><p style="color:var(--mute);margin:6px 0 10px">${when(o.created_at)}</p>${badge(o.status)}</div><button class="x" id="oClose" aria-label="Close">×</button></div>
   <dl class="kv"><dt>Name</dt><dd>${esc(o.name)}</dd><dt>Phone</dt><dd>${esc(o.phone)}${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener"><b>WhatsApp</b></a>`:""}</dd><dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></dd><dt>Address</dt><dd>${esc(o.address)}<br>${esc(o.city)}, ${esc(o.country)}</dd></dl>
+  ${o.recipient?`<div class="note" style="background:var(--peach);color:var(--ink)"><b>Gift: deliver to someone else</b><br>${esc(o.recipient.name)} · ${esc(o.recipient.phone)}${String(o.recipient.phone||"").replace(/\D/g,"")?` · <a href="https://wa.me/${String(o.recipient.phone).replace(/\D/g,"")}" target="_blank" rel="noopener"><b>WhatsApp</b></a>`:""}${o.recipient.note?`<br>Note: ${esc(o.recipient.note)}`:""}</div>`:""}
   <div class="sec"><span class="lab">Items</span><table class="items" style="margin-top:8px">${items}</table>
-    <dl class="kv" style="margin-top:14px"><dt>Order total</dt><dd><b>${naira(o.total_ngn)}</b></dd><dt>Customer pays</dt><dd><b>${money(o.expected_minor/100,o.currency)}</b> (${o.currency})</dd><dt>Payment</dt><dd>${o.paid_minor!=null?`<b>${money(o.paid_minor/100,o.currency)}</b> received${o.paid_at?" · "+when(o.paid_at):""}`:"Not received yet"}</dd></dl></div>
+    <dl class="kv" style="margin-top:14px"><dt>Order total</dt><dd><b>${naira(o.total_ngn)}</b></dd><dt>Customer pays</dt><dd><b>${money(o.expected_minor/100,o.currency)}</b> (${o.currency})</dd><dt>Method</dt><dd>${PM[o.payment_method]||esc(o.payment_method)}</dd><dt>Payment</dt><dd>${o.paid_minor!=null?`<b>${money(o.paid_minor/100,o.currency)}</b> received${o.paid_at?" · "+when(o.paid_at):""}`:"Not received yet"}</dd></dl></div>
   ${o.note?`<div class="note">${esc(o.note)}</div>`:""}
-  ${o.status==="cancelled"&&o.paid_minor!=null?`<div class="note">This order was paid. To refund the customer, open Paystack, find reference ${esc(o.ref)} and click Refund.</div>`:""}
+  ${o.status==="cancelled"&&o.paid_minor!=null?`<div class="note">This order was paid. To refund the customer, refund it from where it was paid: Flutterwave (reference ${esc(o.ref)}) or by bank transfer.</div>`:""}
   <div class="acts-row">
+    ${o.status==="pending"?`<button class="btn gold" id="oPaid">Mark as paid</button>`:""}
     ${o.status==="paid"?`<button class="btn dark" id="oShip">Mark as shipped</button>`:""}
     ${o.status==="shipped"?`<button class="btn line" id="oUnship">Back to paid</button>`:""}
     ${o.status!=="cancelled"&&!confirmCancel?`<button class="btn danger" id="oCancel">Cancel order</button>`:""}
     ${confirmCancel?`<button class="btn danger" id="oCancelYes">Yes, cancel this order</button><button class="btn line" id="oCancelNo">Keep it</button>`:""}
     ${o.status==="cancelled"?`<button class="btn line" id="oRestore">Restore order</button>`:""}
   </div>
-  ${confirmCancel&&o.paid_minor!=null?`<p style="color:var(--mute);margin-top:10px">The customer has paid. Cancelling here does not refund them; refund in Paystack afterwards.</p>`:""}`;
+  ${confirmCancel&&o.paid_minor!=null?`<p style="color:var(--mute);margin-top:10px">The customer has paid. Cancelling here does not refund them; refund the customer yourself afterwards (Flutterwave dashboard or bank transfer).</p>`:""}`;
   $("#oClose").onclick=closeOrder;
   const set=async(status,msg)=>{try{const r=await api("orders?id=eq."+o.id,{method:"PATCH",body:{status},prefer:"return=representation"});Object.assign(o,r[0]||{status});paintOrder();renderOrders();toast(msg)}catch(e){toast(e.message,4000)}};
+  $("#oPaid")&&($("#oPaid").onclick=async()=>{
+    if(!confirm("Only mark this as paid after you have seen the money in your bank or Flutterwave. Continue?"))return;
+    try{const r=await api("orders?id=eq."+o.id,{method:"PATCH",body:{status:"paid",paid_minor:o.expected_minor,paid_at:new Date().toISOString(),note:"Payment confirmed by the shop owner"},prefer:"return=representation"});Object.assign(o,r[0]||{});paintOrder();renderOrders();toast("Marked as paid")}catch(e){toast(e.message,4000)}
+  });
   $("#oShip")&&($("#oShip").onclick=()=>set("shipped","Marked as shipped"));
   $("#oUnship")&&($("#oUnship").onclick=()=>set("paid","Back to paid"));
   $("#oCancel")&&($("#oCancel").onclick=()=>paintOrder(true));
@@ -424,6 +448,9 @@ async function loadSettings(){
     const s={on:false,percent:10,text:"",...settings.sale};
     $("#saleOn").checked=!!s.on;$("#salePct").value=s.percent;$("#saleTxt").value=s.text||"";updSaleLabel();
     $("#waNum").value=(settings.shop&&settings.shop.whatsapp)||"";
+    const py={flutterwave:{on:false,publicKey:""},transfer:{on:false,bankName:"",accountName:"",accountNumber:""},...settings.payments};
+    $("#flwOn").checked=!!(py.flutterwave&&py.flutterwave.on);$("#flwKey").value=(py.flutterwave&&py.flutterwave.publicKey)||"";
+    const t=py.transfer||{};$("#trOn").checked=!!t.on;$("#trBank").value=t.bankName||"";$("#trName").value=t.accountName||"";$("#trNum").value=t.accountNumber||"";
     const sv=settings.options||{};
     $("#optBox").innerHTML=Object.keys(OPTD).map(g=>`<div class="optg"><h4>${OPTN[g]}</h4><div class="optrow">${OPTD[g].map(([k,d])=>{const v=(sv[g]&&sv[g][k]!=null)?sv[g][k]:d;return `<label>${g==="lengths"?k+"″":g==="grams"?k+"g":OPTL[k]||k}<input type="number" step="500" data-g="${g}" data-k="${esc(k)}" value="${v}"></label>`}).join("")}</div></div>`).join("");
   }catch(e){toast(e.message,4000)}
@@ -439,6 +466,12 @@ $("#shopSave").onclick=()=>{
   const n=$("#waNum").value.replace(/\D/g,"");
   if(n&&n.length<10){toast("That number looks too short. Include the country code.",4000);return}
   $("#waNum").value=n;saveSetting("shop",{...(settings.shop||{}),whatsapp:n},"Saved");
+};
+$("#paySave").onclick=()=>{
+  const key=$("#flwKey").value.trim(),num=$("#trNum").value.replace(/\D/g,"");
+  if($("#flwOn").checked&&!/^FLWPUBK/i.test(key)){toast("Paste the Flutterwave PUBLIC key (it starts with FLWPUBK).",5000);return}
+  if($("#trOn").checked&&(!num||!$("#trBank").value.trim()||!$("#trName").value.trim())){toast("Fill in the bank name, account name and account number.",5000);return}
+  saveSetting("payments",{flutterwave:{on:$("#flwOn").checked,publicKey:key},transfer:{on:$("#trOn").checked,bankName:$("#trBank").value.trim(),accountName:$("#trName").value.trim(),accountNumber:num}},"Payment settings saved");
 };
 $("#optSave").onclick=()=>{
   const o={};$$("#optBox input").forEach(i=>{(o[i.dataset.g]=o[i.dataset.g]||{})[i.dataset.k]=Math.round(+i.value||0)});
