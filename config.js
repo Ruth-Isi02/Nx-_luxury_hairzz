@@ -3,6 +3,5 @@
 window.NX = {
   supabaseUrl: "https://dstepfzlhfjrhfcoyzxx.supabase.co",   // e.g. "https://abcdxyz.supabase.co"
   supabaseKey: "sb_publishable_24E_XNWah5ucr2hITUcITw_cfIGxzzi"    // the "anon" / "publishable" key
-  
 };
 };
