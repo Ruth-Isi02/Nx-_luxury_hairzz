@@ -342,6 +342,37 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
 .co .full{grid-column:1/-1}
 .secure{font-size:12px;color:var(--mute);text-align:center;margin-top:10px}
 #checkout{width:100%}
+/* modern store layer: calmer cards, sticky search and categories, payment picker */
+.hero{padding-block:48px 70px}
+.head h2{font-size:clamp(34px,5vw,62px)}
+.trust{background:var(--white);border-bottom:1px solid var(--line)}
+.trust-in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center;padding-block:14px;font:700 13px/1.3 var(--body);color:var(--mute)}
+.trust-in span::before{content:"✓";color:var(--goldd);margin-right:8px;font-weight:800}
+.tools{position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px);z-index:40;display:grid;grid-template-columns:1fr auto;gap:10px 12px;padding:12px 0;margin-bottom:18px;background:rgba(255,249,244,.94);backdrop-filter:blur(12px)}
+.srch input{width:100%;padding:13px 18px 13px 46px;border-radius:999px;border:1.5px solid var(--line);background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236f5d52' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 16px 50%/18px no-repeat;font:inherit;font-size:16px;color:var(--ink);min-width:0}
+.srch input:focus,.tools select:focus{outline:2px solid var(--gold);border-color:transparent}
+.tools select{padding:13px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);font:700 14px var(--body);color:var(--ink);max-width:100%}
+.tools .chips{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tools .chips::-webkit-scrollbar{display:none}
+.chip{padding:9px 18px;font-size:13.5px;border-width:1.5px;white-space:nowrap}
+.card{border-radius:20px;box-shadow:none}
+.info h3{font-weight:600}
+.add{width:42px;height:42px;padding:0;border-radius:50%;font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center}
+.so{font:800 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.gift{display:flex;gap:10px;align-items:center;font-weight:700;margin:12px 0 4px;cursor:pointer}
+.gift input{width:20px;height:20px;accent-color:#16110e}
+.pm{display:grid;gap:8px;margin-top:6px}
+.pm label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;background:var(--bg)}
+.pm label:has(input:checked){border-color:var(--ink);background:var(--white);box-shadow:0 0 0 2px var(--gold2)}
+.pm input{accent-color:#16110e;margin-top:4px;flex:none}
+.pm b{display:block;font-weight:800}.pm small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}
+#checkout[disabled]{opacity:.5;pointer-events:none}
+.done h3{font-size:28px;margin:6px 0 14px}
+.bank{display:grid;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.bank small{display:block;color:var(--mute);font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.1em}
+.bank b{font:800 19px/1.25 var(--display);word-break:break-word}
+.copy{margin-left:10px;padding:5px 12px;border-radius:999px;background:var(--ink);color:var(--gold2);font-weight:800;font-size:12px;vertical-align:middle}
+@media (max-width:640px){.tools{top:calc(env(safe-area-inset-top,0px) + 76px)}.tools select{font-size:13px;padding-inline:12px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -390,15 +421,21 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
 
 <div class="band" aria-hidden="true"><div class="band-track"><span>WIGS</span><span>bundles</span><span>FRONTALS</span><span>closures</span><span>COLOURS</span><span>luxury</span><span>WIGS</span><span>bundles</span><span>FRONTALS</span><span>closures</span><span>COLOURS</span><span>luxury</span></div></div>
 
+<div class="trust"><div class="wrap trust-in"><span>Pay in ₦, $ or GH₵</span><span>Bank transfer accepted</span><span>Ships worldwide</span><span>Real people on WhatsApp</span></div></div>
+
 <section id="categories"><div class="wrap">
   <div class="head reveal"><div><p class="eyebrow">Collections</p><h2>Find your <em class="g">texture.</em></h2></div></div>
   <div class="bento reveal" id="cats"></div>
 </div></section>
 
 <section id="shop" style="padding-top:10px"><div class="wrap">
-  <div class="head reveal"><div><p class="eyebrow">The shop</p><h2>Fresh off the <em class="g">rack.</em></h2></div>
-    <div class="chips" id="chips" role="group" aria-label="Filter products"></div></div>
-  <div class="grid reveal" id="grid"></div>
+  <div class="head reveal"><div><p class="eyebrow">The shop</p><h2>Fresh off the <em class="g">rack.</em></h2></div></div>
+  <div class="tools">
+    <div class="srch"><input id="q" type="search" placeholder="Search wigs, bundles, colours" aria-label="Search products" autocomplete="off"></div>
+    <select id="sort" aria-label="Sort products"><option value="new">Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select>
+    <div class="chips" id="chips" role="group" aria-label="Filter products"></div>
+  </div>
+  <div class="grid" id="grid"></div>
 </div></section>
 
 <section class="reels" id="reels"><div class="wrap">
@@ -460,19 +497,32 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
   <div class="cur" role="group" aria-label="Pay in"><button data-cur="NGN" aria-pressed="true">₦ Naira</button><button data-cur="USD" aria-pressed="false">$ Dollars</button><button data-cur="GHS" aria-pressed="false">GH₵ Cedis</button></div>
   <div class="lines" id="lines"></div>
   <form id="coForm">
+    <p class="lab" style="margin-top:14px">Your details</p>
     <div class="co">
-      <input class="full" id="coName" type="text" placeholder="Full name" autocomplete="name" required>
-      <input id="coEmail" type="email" placeholder="Email" autocomplete="email" required>
-      <input id="coPhone" type="tel" placeholder="Phone (WhatsApp)" autocomplete="tel" required>
-      <input class="full" id="coAddr" type="text" placeholder="Delivery address" autocomplete="street-address" required>
+      <input class="full" id="coName" type="text" placeholder="Your full name" autocomplete="name" required>
+      <input id="coEmail" type="email" placeholder="Your email" autocomplete="email" required>
+      <input id="coPhone" type="tel" placeholder="Your phone (WhatsApp)" autocomplete="tel" required>
+    </div>
+    <label class="gift"><input type="checkbox" id="giftOn"> I'm ordering for someone else</label>
+    <div class="co" id="giftBox" hidden>
+      <input id="giftName" type="text" placeholder="Recipient's name" autocomplete="off">
+      <input id="giftPhone" type="tel" placeholder="Recipient's phone" autocomplete="off">
+      <input class="full" id="giftNote" type="text" placeholder="Gift note (optional)" maxlength="140" autocomplete="off">
+    </div>
+    <p class="lab" id="delLab" style="margin-top:16px">Delivery address</p>
+    <div class="co" style="margin-top:0">
+      <input class="full" id="coAddr" type="text" placeholder="Street address" autocomplete="street-address" required>
       <input id="coCity" type="text" placeholder="City" autocomplete="address-level2" required>
       <input id="coCountry" type="text" placeholder="Country" autocomplete="country-name" required>
     </div>
+    <p class="lab" style="margin-top:16px">Payment</p>
+    <div class="pm" id="pmBox"></div>
     <div class="total"><span>Subtotal</span><span id="sub">₦0</span></div>
     <p class="rate" id="rate"></p>
     <button class="btn btn-dark" id="checkout" type="submit">Checkout</button>
-    <p class="secure">Secure payment by Paystack</p>
+    <p class="secure">Your details are only used to deliver your order.</p>
   </form>
+  <div class="done" id="doneBox" hidden></div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Choose options" aria-hidden="true">
@@ -492,10 +542,8 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
 </aside>
 
 <script src="config.js"></script>
-<script src="https://js.paystack.co/v1/inline.js"></script>
+<script src="https://checkout.flutterwave.com/v3.js"></script>
 <script>
-/* Paystack public key (safe to publish). Swap for the pk_live_ key when the account goes live. Never put the secret key here. */
-const PAYSTACK_KEY = "pk_test_91e6700b081fe9514c387b8f2f8478bbeff3e6c5";
 /* WhatsApp: put the shop number here in international format with no plus or spaces, e.g. "2348012345678". */
 let WHATSAPP_NUMBER = "234XXXXXXXXXX";
 /* Exchange rates (mid-market, checked 10 Nov 2026). Update these when rates move. */
@@ -553,7 +601,7 @@ const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
 
 /* ===== Shop data from Supabase: products, sale, option prices, WhatsApp number, orders. Uses the built-in list when config.js is empty. ===== */
 const CFG=window.NX||{},SB_ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
-const SHOP={sale:{on:false,percent:0,text:""},shop:{}};
+const SHOP={sale:{on:false,percent:0,text:""},shop:{},pay:{}};
 const sbHead=()=>({apikey:CFG.supabaseKey,"Content-Type":"application/json"});
 async function sbGet(path){const r=await fetch(CFG.supabaseUrl+"/rest/v1/"+path,{headers:sbHead()});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
 async function sbInsert(table,row){const r=await fetch(CFG.supabaseUrl+"/rest/v1/"+table,{method:"POST",headers:{...sbHead(),Prefer:"return=minimal"},body:JSON.stringify(row)});if(!r.ok)throw new Error("HTTP "+r.status)}
@@ -578,7 +626,7 @@ async function loadShop(){
   try{
     const [rows,sets]=await Promise.all([sbGet("products?active=eq.true&order=id.asc&select=*"),sbGet("settings?select=*")]);
     PRODUCTS=rows.map(fromRow);
-    sets.forEach(s=>{if(s.key==="sale")SHOP.sale={...SHOP.sale,...s.value};if(s.key==="shop")SHOP.shop=s.value||{};if(s.key==="options")applyOptions(s.value)});
+    sets.forEach(s=>{if(s.key==="sale")SHOP.sale={...SHOP.sale,...s.value};if(s.key==="shop")SHOP.shop=s.value||{};if(s.key==="payments")SHOP.pay=s.value||{};if(s.key==="options")applyOptions(s.value)});
   }catch(e){console.warn("Using the built-in product list",e)}
 }
 const salePrice=p=>{
@@ -593,7 +641,7 @@ const priceHTML=(b,w)=>w?`<s>${fmt(w)}</s> ${fmt(b)}`:fmt(b);
 function applyShop(){
   const s=SHOP.sale,bar=$("#saleBar");
   if(s.on){bar.textContent=s.text||("Sale on now: "+s.percent+"% off");bar.hidden=false}else bar.hidden=true;
-  updateWa();
+  updateWa();renderPay();
 }
 function updateWa(){
   if(SHOP.shop&&SHOP.shop.whatsapp)WHATSAPP_NUMBER=String(SHOP.shop.whatsapp).replace(/\D/g,"");
@@ -630,14 +678,17 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const IMG=(src,cls="slot-media",pos="")=>`<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" ${pos?`style="object-position:${pos}"`:""} onerror="this.remove()">`;
 $("#cats").innerHTML=CATS.map((c,i)=>`<a class="cat" href="#shop" data-f="${c.id}"><canvas data-art='${JSON.stringify({p:c.p,type:c.type,seed:i+3,count:i===0?60:34})}'></canvas>${IMG(c.img,"cm",c.pos)}<span class="go">→</span><div><h3>${c.name}</h3><span>${c.note}</span></div></a>`).join("");
 $("#chips").innerHTML=[{id:"all",name:"All"},...CATS].map(c=>`<button class="chip" data-f="${c.id}" aria-pressed="${c.id==="all"}">${c.name}</button>`).join("");
-const wish=new Set(),cart=[];let filter="all";
+const wish=new Set(),cart=[];let filter="all",query="",sortBy="new";
 const pById=id=>PRODUCTS.find(x=>x.id===id);
 function renderGrid(){
-  const list=PRODUCTS.filter(p=>filter==="all"||p.cats.includes(filter));
+  let list=PRODUCTS.filter(p=>(filter==="all"||p.cats.includes(filter))&&(!query||(p.name+" "+p.cat+" "+p.def.colour).toLowerCase().includes(query)));
+  if(sortBy==="lo")list=[...list].sort((a,b)=>basePrice(a)-basePrice(b));
+  if(sortBy==="hi")list=[...list].sort((a,b)=>basePrice(b)-basePrice(a));
   $("#grid").innerHTML=list.map(p=>`
   <article class="card"><div class="slot">${tagOf(p)?`<span class="tag">${esc(tagOf(p))}</span>`:""}<button class="heart" data-w="${p.id}" aria-pressed="${wish.has(p.id)}" aria-label="Save ${esc(p.name)}">${wish.has(p.id)?"♥":"♡"}</button><canvas data-art='${JSON.stringify({p:p.p,type:p.type,seed:p.id*11})}'></canvas>${IMG(p.img,"slot-media","50% 20%")}${p.sold_out?"":`<button class="quick" data-a="${p.id}" tabindex="-1">Select options +</button>`}</div>
-  <div class="info"><small>${CATS.find(c=>c.id===p.cat).name}</small><h3>${esc(p.name)}</h3><div class="buy"><span class="price" data-base="${basePrice(p)}"${wasOf(p)?` data-was="${p.price}"`:""}>${priceHTML(basePrice(p),wasOf(p))}</span>${p.sold_out?`<button class="add" disabled>Sold out</button>`:`<button class="add" data-a="${p.id}">Select options</button>`}</div></div></article>`).join("")
-  +(filter==="all"?`<article class="card custom"><small class="eyebrow" style="color:var(--gold2)">Custom order</small><h3>Want something else?</h3><p>Tell us the texture, colour, length and lace and we will quote it on WhatsApp.</p><a class="btn btn-gold" data-wa data-msg="Hi NX Luxury Hairs, I would like a custom order." href="#">Chat on WhatsApp</a></article>`:"");
+  <div class="info"><small>${CATS.find(c=>c.id===p.cat).name}</small><h3>${esc(p.name)}</h3><div class="buy"><span class="price" data-base="${basePrice(p)}"${wasOf(p)?` data-was="${p.price}"`:""}>${priceHTML(basePrice(p),wasOf(p))}</span>${p.sold_out?`<span class="so">Sold out</span>`:`<button class="add" data-a="${p.id}" aria-label="Choose options for ${esc(p.name)}">+</button>`}</div></div></article>`).join("")
+  +(filter==="all"&&!query?`<article class="card custom"><small class="eyebrow" style="color:var(--gold2)">Custom order</small><h3>Want something else?</h3><p>Tell us the texture, colour, length and lace and we will quote it on WhatsApp.</p><a class="btn btn-gold" data-wa data-msg="Hi NX Luxury Hairs, I would like a custom order." href="#">Chat on WhatsApp</a></article>`:"");
+  if(!list.length)$("#grid").innerHTML=`<p class="empty" style="grid-column:1/-1">${query?"No products match “"+esc(query)+"”.":"No products in this collection yet."}</p>`;
   paintAll();bindTilt();
 }
 $("#reelRow").innerHTML=REELS.map((r,i)=>`<div class="reel slot paused"><video muted loop playsinline preload="none" poster="${M}poster${r.v}.jpg" class="slot-media" aria-label="${r.t}"><source src="${M}vid${r.v}.mp4" type="video/mp4"></video><span class="play">▶</span><button class="mute" aria-label="Unmute">🔇</button><div class="reel-cap"><small>Reel ${i+1} · ${r.s}</small>${r.t}</div></div>`).join("");
@@ -680,8 +731,7 @@ function setCur(c){
   document.querySelectorAll("[data-cur]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cur===c));
   document.querySelectorAll(".price[data-base]").forEach(p=>{p.innerHTML=priceHTML(+p.dataset.base,+p.dataset.was||0);p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")});
   renderCart(false);
-  $("#rate").textContent=c==="NGN"?"Prices are set in naira.":`Converted from naira at ₦${USD_IN_NGN.toLocaleString()} per $1`+(c==="GHS"?` and GH₵${USD_IN_GHS} per $1.`:".");
-  $("#checkout").textContent=`Checkout in ${NAMES[c]}`;
+  refreshPay();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cur]");if(b){setCur(b.dataset.cur);toast(`Showing prices in ${NAMES[b.dataset.cur]}`)}});
 
@@ -752,7 +802,7 @@ $("#shBuy").onclick=()=>{addFromSheet();closeSheet();openCart(true);setTimeout((
 /* cart */
 const drawer=$("#drawer"),scrim=$("#scrim");
 function toast(m,ms=2600){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),ms)}
-function openCart(o){drawer.classList.toggle("on",o);scrim.classList.toggle("on",o||sheet.classList.contains("on"));drawer.setAttribute("aria-hidden",!o)}
+function openCart(o){drawer.classList.toggle("on",o);scrim.classList.toggle("on",o||sheet.classList.contains("on"));drawer.setAttribute("aria-hidden",!o);if(o){$("#doneBox").hidden=true;$("#coForm").hidden=false;refreshPay()}}
 function renderCart(pulse=true){
   let n=0,sub=0;const html=[];
   cart.forEach((l,i)=>{const p=pById(l.id);n+=l.qty;sub+=l.qty*l.unit;
@@ -775,41 +825,90 @@ document.addEventListener("click",e=>{
 $("#openCart").onclick=()=>openCart(true);$("#closeCart").onclick=()=>openCart(false);
 scrim.onclick=()=>{openCart(false);closeSheet()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){openCart(false);closeSheet()}});
+/* ===== payments: Flutterwave (card, bank, USSD), bank transfer, or order on WhatsApp ===== */
+const cartTotal=()=>cart.reduce((s,l)=>s+l.qty*l.unit,0);
+function payOn(){
+  const p=SHOP.pay||{},m=[];
+  if(p.flutterwave&&p.flutterwave.on&&p.flutterwave.publicKey)m.push({id:"flutterwave",t:"Card, bank or USSD",s:"Secure checkout by Flutterwave. Pay in naira, dollars or cedis."});
+  if(p.transfer&&p.transfer.on&&p.transfer.accountNumber)m.push({id:"transfer",t:"Bank transfer",s:"Pay into our bank account in naira. We confirm and ship."});
+  if(waReady())m.push({id:"whatsapp",t:"Order on WhatsApp",s:"Send your order to us and agree payment in chat."});
+  return m;
+}
+let pmChoice="";
+function renderPay(){
+  const m=payOn(),box=$("#pmBox");
+  if(!m.length){box.innerHTML=`<p class="rate">Online checkout is being set up. Please check back soon.</p>`;pmChoice=""}
+  else{
+    if(!m.some(x=>x.id===pmChoice))pmChoice=m[0].id;
+    box.innerHTML=m.map(x=>`<label><input type="radio" name="pm" value="${x.id}" ${x.id===pmChoice?"checked":""}><span><b>${x.t}</b><small>${x.s}</small></span></label>`).join("");
+  }
+  refreshPay();
+}
+function refreshPay(){
+  const b=$("#checkout"),r=$("#rate");
+  b.disabled=!pmChoice;
+  b.textContent=pmChoice==="flutterwave"?"Pay now":pmChoice==="transfer"?"Get bank details":pmChoice==="whatsapp"?"Send order on WhatsApp":"Checkout";
+  const conv=state.cur==="NGN"?"Prices are set in naira.":`Converted from naira at ₦${USD_IN_NGN.toLocaleString()} per $1`+(state.cur==="GHS"?` and GH₵${USD_IN_GHS} per $1.`:".");
+  r.textContent=(pmChoice==="transfer"||pmChoice==="whatsapp")&&state.cur!=="NGN"?"Bank transfer and WhatsApp orders are in naira: "+fmt(cartTotal(),"NGN")+".":conv;
+}
+$("#pmBox").addEventListener("change",e=>{if(e.target.name==="pm"){pmChoice=e.target.value;refreshPay()}});
+$("#giftOn").addEventListener("change",()=>{
+  const on=$("#giftOn").checked;$("#giftBox").hidden=!on;
+  ["giftName","giftPhone"].forEach(id=>$("#"+id).required=on);
+  $("#delLab").textContent=on?"Recipient's delivery address":"Delivery address";
+});
+document.addEventListener("click",e=>{const c=e.target.closest("[data-copy]");if(!c)return;try{navigator.clipboard.writeText(c.dataset.copy).then(()=>toast("Copied"),()=>toast("Copy it by hand"))}catch(x){toast("Copy it by hand")}});
+function finishOrder(){cart.length=0;renderCart(false);$("#coForm").reset();$("#giftBox").hidden=true;$("#delLab").textContent="Delivery address";renderPay()}
+function showDone(html){$("#coForm").hidden=true;const d=$("#doneBox");d.hidden=false;d.innerHTML=html+`<button class="btn btn-dark" id="doneClose" style="width:100%;margin-top:14px">Done</button>`;$("#doneClose").onclick=()=>openCart(false);drawer.scrollTop=0}
+function orderText(r,items){
+  const g=r.recipient;
+  return ["Hi NX Luxury Hairs, I would like to place an order ("+r.ref+"):",...items.map(x=>"- "+x),"Total: "+fmt(r.total_ngn,"NGN"),"","Name: "+r.name,"Phone: "+r.phone,"Deliver to: "+r.address+", "+r.city+", "+r.country,g?"Gift for: "+g.name+" ("+g.phone+")"+(g.note?". Note: "+g.note:""):""].join("\n");
+}
+function payFlutterwave(row,items){
+  const cur=row.currency;let modal;
+  modal=FlutterwaveCheckout({
+    public_key:SHOP.pay.flutterwave.publicKey,tx_ref:row.ref,amount:row.expected_minor/100,currency:cur,
+    payment_options:cur==="NGN"?"card,banktransfer,ussd":cur==="GHS"?"card,mobilemoneyghana":"card",
+    customer:{email:row.email,phone_number:row.phone,name:row.name},
+    meta:{address:row.address,city:row.city,country:row.country,items:items.join("; "),deliver_to:row.recipient?row.recipient.name+" "+row.recipient.phone:"",naira_total:String(row.total_ngn)},
+    customizations:{title:"NX Luxury Hairs",description:"Order "+row.ref,logo:new URL("media/logo.png",location.href).href},
+    callback:function(d){
+      try{modal.close()}catch(x){}
+      if(d&&/success|complet/i.test(d.status||"")){finishOrder();openCart(false);toast("Payment received. Reference "+row.ref+". We will message you to confirm delivery.",8000)}
+      else toast("The payment was not completed. Your cart is saved.",5000);
+    },
+    onclose:function(){toast("Payment window closed. Your cart is saved.")}
+  });
+}
 $("#coForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!cart.length){toast("Add something to your cart first");return}
-  if(typeof PaystackPop==="undefined"){toast("Payment opens on the live website. Open the hosted link to pay.",5000);return}
-  const cur=state.cur,f=k=>$("#"+k).value.trim();
-  let total=0;const items=[];
-  const lines=[];
+  const method=pmChoice;if(!method){toast("No payment option is available yet");return}
+  const f=k=>$("#"+k).value.trim(),cur=method==="flutterwave"?state.cur:"NGN";
+  let total=0;const items=[],lines=[];
   cart.forEach(l=>{const p=pById(l.id);total+=l.qty*l.unit;items.push(l.qty+" x "+p.name+" ("+optText(p,l.o)+")");lines.push({name:p.name,options:optText(p,l.o),qty:l.qty,unit:l.unit})});
+  const gift=$("#giftOn").checked,recipient=gift?{name:f("giftName"),phone:f("giftPhone"),note:f("giftNote")}:null;
+  if(gift&&(!recipient.name||!recipient.phone)){toast("Add the recipient's name and phone");return}
   const ref="NX-"+Date.now(),minor=Math.round(total*RATES[cur]*100);
+  const row={ref,name:f("coName"),email:f("coEmail"),phone:f("coPhone"),address:f("coAddr"),city:f("coCity"),country:f("coCountry"),currency:cur,total_ngn:total,expected_minor:minor,items:lines,payment_method:method,recipient};
+  if(method==="flutterwave"&&typeof FlutterwaveCheckout==="undefined"){toast("Payment opens on the live website. Open the hosted link to pay.",5000);return}
+  const btn=$("#checkout"),label=btn.textContent;
   if(SB_ON){
-    const btn=$("#checkout"),label=btn.textContent;btn.disabled=true;btn.textContent="Starting payment...";
-    try{await sbInsert("orders",{ref,name:f("coName"),email:f("coEmail"),phone:f("coPhone"),address:f("coAddr"),city:f("coCity"),country:f("coCountry"),currency:cur,total_ngn:total,expected_minor:minor,items:lines})}
-    catch(err){btn.disabled=false;btn.textContent=label;toast("We could not start your order. Check your connection and try again.",5000);return}
+    btn.disabled=true;btn.textContent="Please wait...";
+    try{await sbInsert("orders",row)}catch(err){btn.disabled=false;btn.textContent=label;toast("We could not place your order. Check your connection and try again.",5000);return}
     btn.disabled=false;btn.textContent=label;
-  }
-  const field=(n,v,val)=>({display_name:n,variable_name:v,value:val});
-  PaystackPop.setup({
-    key:PAYSTACK_KEY,
-    email:f("coEmail"),
-    amount:minor,
-    currency:cur,
-    ref:ref,
-    metadata:{custom_fields:[
-      field("Name","name",f("coName")),field("Phone","phone",f("coPhone")),
-      field("Address","address",f("coAddr")),field("City","city",f("coCity")),
-      field("Country","country",f("coCountry")),field("Items","items",items.join("; ")),
-      field("Naira total","naira_total",String(total))
-    ]},
-    callback:function(r){
-      cart.length=0;renderCart(false);$("#coForm").reset();openCart(false);
-      toast("Payment received. Reference "+r.reference+". We will message you to confirm delivery.",7000);
-    },
-    onClose:function(){toast("Payment window closed. Your cart is saved.")}
-  }).openIframe();
+  }else if(method==="transfer"){toast("Bank transfer needs the shop database. Choose another option.",5000);return}
+  if(method==="flutterwave"){payFlutterwave(row,items);return}
+  if(method==="whatsapp"){window.open(waUrl(orderText(row,items)),"_blank","noopener");finishOrder();openCart(false);toast("Your order is ready in WhatsApp. Send the message to finish.",7000);return}
+  const bk=SHOP.pay.transfer||{};
+  finishOrder();
+  showDone(`<p class="lab" style="margin-top:14px">Order ${esc(ref)}</p><h3>Now send the payment</h3>
+  <div class="bank"><div><small>Amount to pay (naira)</small><b>${fmt(total,"NGN")}</b></div><div><small>Bank</small><b>${esc(bk.bankName)}</b></div><div><small>Account name</small><b>${esc(bk.accountName)}</b></div><div><small>Account number</small><b>${esc(bk.accountNumber)}</b><button class="copy" type="button" data-copy="${esc(bk.accountNumber)}">Copy</button></div><div><small>Use this as the narration</small><b>${esc(ref)}</b></div></div>
+  <p class="rate">After paying, send your receipt on WhatsApp so we can confirm and ship your order.</p>
+  <a class="btn btn-gold" style="width:100%" data-wa data-msg="Hi NX Luxury Hairs, I have paid for order ${esc(ref)} (${fmt(total,"NGN")}). Here is my receipt." href="#">Send receipt on WhatsApp</a>`);
 });
+$("#q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderGrid()});
+$("#sort").addEventListener("change",e=>{sortBy=e.target.value;renderGrid()});
 $("#news").addEventListener("submit",e=>{e.preventDefault();e.target.reset();toast("You're on the list")});
 
 /* motion */
