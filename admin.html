@@ -114,6 +114,11 @@ h2.pg{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
   .cols{grid-template-columns:1fr}.tabs{margin-left:0;width:100%;justify-content:space-between}.tab{flex:1;text-align:center;padding-inline:8px}
   .grid2{grid-template-columns:1fr}.kv{grid-template-columns:92px 1fr}
 }
+.rl{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(0,0,0,.08)}
+.rl video{width:96px;height:128px;object-fit:cover;border-radius:12px;background:#16110e}
+.rlf{display:grid;gap:8px;min-width:0}.rlf input{width:100%;min-width:0}
+.rlb{display:flex;flex-direction:column;gap:6px}
+@media(max-width:560px){.rl{grid-template-columns:80px 1fr}.rl video{width:80px;height:110px}.rlb{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -126,6 +131,23 @@ h2.pg{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
     <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required></div>
     <button class="btn dark" id="lBtn" type="submit" style="width:100%">Sign in</button>
     <p class="err" id="lErr" role="alert"></p>
+  </form>
+</div>
+
+<!-- TWO-STEP LOGIN -->
+<div class="login" id="mfaView" hidden>
+  <form class="card" id="mfaForm">
+    <div class="brand"><img src="media/logo.png" alt=""><div><b>TWO-STEP LOGIN</b><small>EXTRA SAFETY FOR YOUR SHOP</small></div></div>
+    <div id="mfaSetup" hidden>
+      <p style="margin:0 0 10px"><b>One-time setup.</b> Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or Authy), scan this code, then type the 6 digits it shows.</p>
+      <img id="mfaQr" alt="QR code to scan in your authenticator app" style="width:190px;height:190px;display:block;margin:6px auto;background:#fff;border-radius:12px;padding:6px">
+      <p style="margin:6px 0 12px;font-size:12px;text-align:center;word-break:break-all">Can't scan? Type this key in the app: <b id="mfaKey"></b></p>
+    </div>
+    <p id="mfaAsk" style="margin:0 0 10px" hidden>Open your authenticator app and type the 6-digit code for NX Luxury Hairs.</p>
+    <div class="field"><label for="mfaCode">6-digit code</label><input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>
+    <button class="btn dark" id="mfaBtn" type="submit" style="width:100%">Confirm</button>
+    <p class="err" id="mfaErr" role="alert"></p>
+    <button class="btn" type="button" id="mfaBack" style="width:100%;margin-top:6px">Back to sign in</button>
   </form>
 </div>
 
@@ -186,6 +208,41 @@ h2.pg{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
           <button class="btn dark" id="shopSave">Save</button>
         </div>
         <div class="card wide">
+          <h3>Logo</h3>
+          <p>Shows in the website header, the browser tab and the card payment window. Use a square picture (PNG or JPG).</p>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+            <img id="logoPrev" src="media/logo.png" alt="Current logo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--gold,#c9a03c);background:#fff">
+            <div style="display:grid;gap:8px"><input type="file" id="logoFile" accept="image/*"><button class="btn" id="logoReset" type="button">Go back to the original logo</button></div>
+          </div>
+          <details style="margin-top:12px"><summary style="cursor:pointer"><b>Footer logo (wide, optional)</b></summary>
+            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px">
+              <img id="wmPrev" src="media/logo-wordmark.png" alt="Current footer logo" style="width:150px;height:auto;border-radius:12px;background:#fff;border:1px solid #ddd">
+              <div style="display:grid;gap:8px"><input type="file" id="wmFile" accept="image/*"><button class="btn" id="wmReset" type="button">Go back to the original</button></div>
+            </div>
+            <small>If you skip this, the footer uses the round logo above.</small>
+          </details>
+          <p id="logoMsg" style="margin:10px 0 0;font-size:12px"></p>
+        </div>
+        <div class="card wide">
+          <h3>Reels (videos on the website)</h3>
+          <p>These play in the "Watch the hair move" section. Add short vertical videos (MP4 from your phone is fine, up to 50 MB each; shorter than 30 seconds loads fastest). Put the best one first, then press <b>Save reels</b>.</p>
+          <div id="rlList"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+            <label class="btn dark" style="cursor:pointer">+ Add a video<input type="file" id="rlFile" accept="video/mp4,video/quicktime,video/webm" hidden></label>
+            <button class="btn" id="rlSave" type="button">Save reels</button>
+          </div>
+          <p id="rlMsg" style="margin:10px 0 0;font-size:12px"></p>
+        </div>
+        <div class="card wide">
+          <h3>Backup</h3>
+          <p>Download your orders, products and settings. Do this once a month and keep the files somewhere safe (Google Drive, email to yourself). The free Supabase plan does not back up for you.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn dark" id="bkJson">Download full backup (.json)</button>
+            <button class="btn" id="bkCsv">Download orders (.csv, opens in Excel)</button>
+          </div>
+          <p id="bkWhen" style="margin:10px 0 0;font-size:12px"></p>
+        </div>
+        <div class="card wide">
           <h3>Payments</h3>
           <p>Choose how customers can pay. Customers also always get an "Order on WhatsApp" choice once the WhatsApp number is saved.</p>
           <div class="cols" style="margin:0">
@@ -204,7 +261,16 @@ h2.pg{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
         </div>
         <div class="card wide">
           <h3>Option prices</h3>
-          <p>Each product's price is for an 18″ wig at 200g (bundles at 100g, closure or frontal as set on the product). These amounts in naira are added when a customer picks something else. Use a minus for cheaper options.</p>
+          <p>The price you set on a product is its <b>starting price</b>, for the standard choices: an 18″ full wig, 200g, 13x4 frontal (bundles at 100g). When a customer picks something different, the amount below is <b>added to</b> (or <b>taken off</b>) that price. All amounts are in naira.</p>
+          <p><b>Example:</b> a wig listed at ₦200,000. Customer chooses 24″ (+₦40,000) and Burgundy colour (+₦15,000), so they pay ₦255,000. If they choose 14″ (−₦20,000) they pay ₦180,000.</p>
+          <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6">
+            <li><b>Length:</b> extra for longer hair, a minus for shorter. 18″ is 0.</li>
+            <li><b>Weight:</b> same idea, for the grams. 200g is 0 (bundles start at 100g).</li>
+            <li><b>Hair type:</b> extra when a customer picks a full wig instead of bundles.</li>
+            <li><b>Lace piece / Lace size:</b> extra for a closure or frontal, and bigger sizes cost more.</li>
+            <li><b>Colour:</b> extra for special colours such as blonde or burgundy.</li>
+          </ul>
+          <p>Type <b>0</b> if an option should cost nothing extra. A minus sign (like -20000) makes it cheaper. The numbers already there are sample prices: change them to your real ones, then press Save. The sale discount applies on top, to the product's starting price.</p>
           <div id="optBox"></div>
           <button class="btn dark" id="optSave">Save option prices</button>
         </div>
@@ -280,19 +346,51 @@ async function api(path,{method="GET",body,prefer}={}){
   return j;
 }
 function signOut(){S=null;LS.del("nx-admin");show("login")}
-function show(v){$("#loginView").hidden=v!=="login";$("#cfgView").hidden=v!=="cfg";$("#appView").hidden=v!=="app"}
+function show(v){$("#mfaView").hidden=v!=="mfa";$("#loginView").hidden=v!=="login";$("#cfgView").hidden=v!=="cfg";$("#appView").hidden=v!=="app"}
 
 /* ---------- login ---------- */
 $("#loginForm").addEventListener("submit",async e=>{
   e.preventDefault();const b=$("#lBtn"),er=$("#lErr");er.textContent="";b.disabled=true;b.textContent="Signing in...";
   try{
     saveSession(await authCall("token?grant_type=password",{email:$("#lEmail").value.trim(),password:$("#lPass").value}));
-    if(!(await api("rpc/is_admin",{method:"POST",body:{}}))){signOut();throw new Error("This account is not an admin for this shop.")}
-    await enter();
+    await mfaStart();
   }catch(err){er.textContent=err.message}
   b.disabled=false;b.textContent="Sign in";
 });
 $("#signOut").onclick=signOut;
+
+/* ---------- two-step login (authenticator app, Supabase TOTP) ---------- */
+let mfaFactor=null;
+async function authed(path,method="GET",body){
+  const r=await fetch(`${BASE}/auth/v1/${path}`,{method,headers:{apikey:KEY,Authorization:"Bearer "+S.access_token,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||"Two-step login failed");
+  return j;
+}
+async function mfaStart(){
+  const u=await authed("user"),fs=u.factors||[];
+  let f=fs.find(x=>x.factor_type==="totp"&&x.status==="verified");
+  $("#mfaCode").value="";$("#mfaErr").textContent="";
+  if(f){mfaFactor=f.id;$("#mfaSetup").hidden=true;$("#mfaAsk").hidden=false}
+  else{
+    for(const x of fs.filter(x=>x.status!=="verified"))try{await authed("factors/"+x.id,"DELETE")}catch(e){}
+    const e=await authed("factors","POST",{factor_type:"totp",friendly_name:"NX admin "+Date.now(),issuer:"NX Luxury Hairs"});
+    mfaFactor=e.id;$("#mfaQr").src=e.totp.qr_code;$("#mfaKey").textContent=e.totp.secret;$("#mfaSetup").hidden=false;$("#mfaAsk").hidden=true;
+  }
+  show("mfa");setTimeout(()=>$("#mfaCode").focus(),50);
+}
+$("#mfaForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=$("#mfaBtn"),er=$("#mfaErr");er.textContent="";b.disabled=true;b.textContent="Checking...";
+  try{
+    const c=await authed(`factors/${mfaFactor}/challenge`,"POST",{});
+    const j=await authed(`factors/${mfaFactor}/verify`,"POST",{challenge_id:c.id,code:$("#mfaCode").value.trim()});
+    saveSession(j);
+    if(!(await api("rpc/is_admin",{method:"POST",body:{}}))){signOut();show("login");$("#lErr").textContent="This account is not an admin for this shop.";return}
+    await enter();
+  }catch(err){er.textContent=/invalid|expired/i.test(err.message)?"That code is not right. Wait for a new one and try again.":err.message}
+  b.disabled=false;b.textContent="Confirm";
+});
+$("#mfaBack").onclick=signOut;
 
 /* ---------- tabs ---------- */
 function tab(name){
@@ -300,7 +398,7 @@ function tab(name){
   ["orders","products","settings"].forEach(n=>$("#tab-"+n).hidden=n!==name);
   if(name==="orders"){loadOrders();LS.set("nx-seen",new Date().toISOString());$("#newDot").hidden=true}
   if(name==="products")loadProducts();
-  if(name==="settings")loadSettings();
+  if(name==="settings"){loadSettings();bkNote()}
   location.hash=name;
 }
 $$(".tab").forEach(t=>t.onclick=()=>tab(t.dataset.tab));
@@ -404,7 +502,7 @@ function closeForm(){$("#pScrim").hidden=true;$("#pForm").hidden=true}
 $("#pfClose").onclick=$("#pfCancel").onclick=$("#pScrim").onclick=closeForm;
 $("#pfCat").addEventListener("change",()=>{const c=$("#pfCat").value,b=$(`#pfCats input[value="${c}"]`);if(b)b.checked=true});
 $("#pfImg").addEventListener("input",()=>setPrev($("#pfImg").value.trim()));
-function shrink(file,max=1100){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error("Could not process that photo"))},"image/jpeg",.86)};im.onerror=()=>rej(new Error("That file is not a photo this browser can read"));im.src=u})}
+function shrink(file,max=1100,type="image/jpeg"){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error("Could not process that photo"))},type,.86)};im.onerror=()=>rej(new Error("That file is not a photo this browser can read"));im.src=u})}
 $("#pfFile").addEventListener("change",async()=>{
   const f=$("#pfFile").files[0];if(!f)return;const note=$("#pfImgNote");note.textContent="Uploading photo...";
   try{
@@ -451,6 +549,7 @@ async function loadSettings(){
     const py={flutterwave:{on:false,publicKey:""},transfer:{on:false,bankName:"",accountName:"",accountNumber:""},...settings.payments};
     $("#flwOn").checked=!!(py.flutterwave&&py.flutterwave.on);$("#flwKey").value=(py.flutterwave&&py.flutterwave.publicKey)||"";
     const t=py.transfer||{};$("#trOn").checked=!!t.on;$("#trBank").value=t.bankName||"";$("#trName").value=t.accountName||"";$("#trNum").value=t.accountNumber||"";
+    initReels();paintBrand();
     const sv=settings.options||{};
     $("#optBox").innerHTML=Object.keys(OPTD).map(g=>`<div class="optg"><h4>${OPTN[g]}</h4><div class="optrow">${OPTD[g].map(([k,d])=>{const v=(sv[g]&&sv[g][k]!=null)?sv[g][k]:d;return `<label>${g==="lengths"?k+"″":g==="grams"?k+"g":OPTL[k]||k}<input type="number" step="500" data-g="${g}" data-k="${esc(k)}" value="${v}"></label>`}).join("")}</div></div>`).join("");
   }catch(e){toast(e.message,4000)}
@@ -478,9 +577,99 @@ $("#optSave").onclick=()=>{
   saveSetting("options",o,"Option prices saved");
 };
 
+/* ---------- logo + reels ---------- */
+async function putFile(path,blob,type){
+  const t=await tok(),r=await fetch(`${BASE}/storage/v1/object/products/${path}`,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t,"Content-Type":type},body:blob});
+  if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}throw new Error("Upload failed ("+r.status+") "+m)}
+  return `${BASE}/storage/v1/object/public/products/${path}`;
+}
+const rid=()=>Date.now()+"-"+Math.random().toString(36).slice(2,8);
+function paintBrand(){
+  const b=settings.brand||{};
+  $("#logoPrev").src=b.logo||"media/logo.png";$("#wmPrev").src=b.wordmark||b.logo||"media/logo-wordmark.png";
+  $$(".brand img").forEach(i=>{i.src=b.logo||"media/logo.png"});
+}
+async function setBrand(patch,msg){
+  const el=$("#logoMsg");
+  try{const v={...(settings.brand||{}),...patch};await api("settings?on_conflict=key",{method:"POST",body:[{key:"brand",value:v}],prefer:"resolution=merge-duplicates,return=minimal"});settings.brand=v;paintBrand();el.textContent=msg;toast(msg)}
+  catch(e){el.textContent=e.message;toast(e.message,4000)}
+}
+$("#logoFile").addEventListener("change",async()=>{
+  const f=$("#logoFile").files[0];if(!f)return;$("#logoMsg").textContent="Uploading...";
+  try{const url=await putFile("brand/logo-"+rid()+".png",await shrink(f,600,"image/png"),"image/png");await setBrand({logo:url},"Logo changed. Refresh the website to see it.")}
+  catch(e){$("#logoMsg").textContent=e.message}
+  $("#logoFile").value="";
+});
+$("#wmFile").addEventListener("change",async()=>{
+  const f=$("#wmFile").files[0];if(!f)return;$("#logoMsg").textContent="Uploading...";
+  try{const url=await putFile("brand/footer-"+rid()+".png",await shrink(f,800,"image/png"),"image/png");await setBrand({wordmark:url},"Footer logo changed.")}
+  catch(e){$("#logoMsg").textContent=e.message}
+  $("#wmFile").value="";
+});
+$("#logoReset").onclick=()=>setBrand({logo:""},"Back to the original logo.");
+$("#wmReset").onclick=()=>setBrand({wordmark:""},"Footer logo reset.");
+
+const REEL0=[[5,"Install day","Fresh unit, salon chair"],[4,"Colour reveal","Ginger waves"],[6,"Wig on, glow up","The final look"],[3,"Curls, before styling","Deep curl unit"],[2,"Packaged with love","Brand unboxing"],[1,"Buy it right","Auburn bob talk"]].map(([v,t,s])=>({url:"media/vid"+v+".mp4",poster:"media/poster"+v+".jpg",t,s}));
+let reels=[];
+function paintReels(){
+  $("#rlList").innerHTML=reels.length?reels.map((r,i)=>`<div class="rl" data-i="${i}"><video src="${esc(r.url)}"${r.poster?` poster="${esc(r.poster)}"`:""} muted playsinline preload="metadata" controls></video><div class="rlf"><input data-f="t" value="${esc(r.t)}" placeholder="Title" maxlength="60" aria-label="Reel title"><input data-f="s" value="${esc(r.s)}" placeholder="Small line under it (optional)" maxlength="60" aria-label="Reel caption"></div><div class="rlb"><button class="btn" data-mv="-1" ${i?"":"disabled"} aria-label="Move up">↑</button><button class="btn" data-mv="1" ${i<reels.length-1?"":"disabled"} aria-label="Move down">↓</button><button class="btn" data-rm="1">Remove</button></div></div>`).join(""):'<p style="color:#8a7a6c">No reels yet. The Reels section is hidden on the website until you add one.</p>';
+}
+function initReels(){reels=Array.isArray(settings.reels)?settings.reels.map(r=>({...r})):REEL0.map(r=>({...r}));paintReels();$("#rlMsg").textContent=Array.isArray(settings.reels)?"":"Showing the current reels. Change them and press Save reels."}
+$("#rlList").addEventListener("input",e=>{const d=e.target.closest(".rl");if(d&&e.target.dataset.f)reels[+d.dataset.i][e.target.dataset.f]=e.target.value});
+$("#rlList").addEventListener("click",e=>{
+  const d=e.target.closest(".rl");if(!d)return;const i=+d.dataset.i,b=e.target.closest("button");if(!b)return;
+  if(b.dataset.rm)reels.splice(i,1);
+  else if(b.dataset.mv){const j=i+ +b.dataset.mv;if(j>=0&&j<reels.length)[reels[i],reels[j]]=[reels[j],reels[i]]}
+  paintReels();$("#rlMsg").textContent="Press Save reels to publish this.";
+});
+function posterOf(file){return new Promise(res=>{
+  const v=document.createElement("video"),u=URL.createObjectURL(file);let ok=false;
+  const done=b=>{if(ok)return;ok=true;URL.revokeObjectURL(u);res(b)};
+  v.muted=true;v.playsInline=true;v.preload="auto";v.src=u;
+  v.onerror=()=>done(null);v.onloadeddata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/2)}catch(e){done(null)}};
+  v.onseeked=()=>{try{const k=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);c.toBlob(b=>done(b),"image/jpeg",.8)}catch(e){done(null)}};
+  setTimeout(()=>done(null),8000);
+})}
+$("#rlFile").addEventListener("change",async()=>{
+  const f=$("#rlFile").files[0],m=$("#rlMsg");$("#rlFile").value="";if(!f)return;
+  if(f.size>50*1024*1024){m.textContent="That video is "+Math.round(f.size/1048576)+" MB. The limit is 50 MB. Trim it or send it through a free compressor first.";return}
+  if(!/^video\//.test(f.type)&&!/\.(mp4|mov|webm)$/i.test(f.name)){m.textContent="Please choose a video file (MP4, MOV or WebM).";return}
+  m.textContent="Uploading "+f.name+" ("+Math.round(f.size/1048576*10)/10+" MB). Keep this page open...";
+  try{
+    const ext=(f.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4",id=rid();
+    const url=await putFile("reels/"+id+"."+ext,f,f.type||"video/mp4");
+    let poster="";const pb=await posterOf(f);if(pb)try{poster=await putFile("reels/"+id+".jpg",pb,"image/jpeg")}catch(e){}
+    reels.push({url,poster,t:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").slice(0,60),s:""});paintReels();
+    m.textContent="Uploaded. Give it a title, then press Save reels.";
+  }catch(e){m.textContent=e.message}
+});
+$("#rlSave").onclick=async()=>{
+  const m=$("#rlMsg"),list=reels.map(r=>({url:r.url,poster:r.poster||"",t:String(r.t||"").trim()||"Reel",s:String(r.s||"").trim()}));
+  try{await api("settings?on_conflict=key",{method:"POST",body:[{key:"reels",value:list}],prefer:"resolution=merge-duplicates,return=minimal"});settings.reels=list;m.textContent="Saved. Refresh the website to see your reels.";toast("Reels saved")}
+  catch(e){m.textContent=e.message;toast(e.message,4000)}
+};
+
+/* ---------- backup ---------- */
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const stamp=()=>new Date().toISOString().slice(0,10);
+function bkNote(){const t=LS.get("nx-backup"),el=$("#bkWhen");if(!el)return;const d=t?Math.floor((Date.now()-new Date(t))/864e5):null;el.textContent=d===null?"No backup downloaded from this browser yet.":"Last backup from this browser: "+(d===0?"today":d+" day"+(d===1?"":"s")+" ago")+".";el.style.color=d===null||d>30?"#b3261e":""}
+async function allRows(t){return api(t+"?select=*&order=id.asc&limit=100000")}
+$("#bkJson").onclick=async()=>{try{
+  const [orders,products,settings]=await Promise.all([allRows("orders"),allRows("products"),api("settings?select=*")]);
+  download("nx-backup-"+stamp()+".json",JSON.stringify({exported:new Date().toISOString(),orders,products,settings},null,1),"application/json");
+  LS.set("nx-backup",new Date().toISOString());bkNote();toast("Backup downloaded ("+orders.length+" orders)");
+}catch(e){toast(e.message,4000)}};
+const cell=v=>{let s=v==null?"":typeof v==="object"?JSON.stringify(v):String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+$("#bkCsv").onclick=async()=>{try{
+  const o=await allRows("orders"),cols=["ref","created_at","status","payment_method","name","email","phone","address","city","country","currency","total_ngn","expected_minor","paid_minor","paid_at","items","recipient","note"];
+  const csv="\ufeff"+[cols.join(","),...o.map(r=>cols.map(c=>cell(c==="items"?(r.items||[]).map(i=>i.qty+" x "+i.name+" ("+i.options+")").join("; "):r[c])).join(","))].join("\r\n");
+  download("nx-orders-"+stamp()+".csv",csv,"text/csv");LS.set("nx-backup",new Date().toISOString());bkNote();toast("Orders downloaded");
+}catch(e){toast(e.message,4000)}};
+
 /* ---------- start ---------- */
 async function enter(){
   show("app");$("#who").textContent=(S&&S.email||"").toUpperCase().slice(0,28);
+  {const t=LS.get("nx-backup");if(!t||Date.now()-new Date(t)>30*864e5)setTimeout(()=>toast("Monthly backup due: Sale & settings > Backup.",6000),1500)}
   const h=(location.hash||"").slice(1);tab(["orders","products","settings"].includes(h)?h:"orders");
 }
 (async function init(){
