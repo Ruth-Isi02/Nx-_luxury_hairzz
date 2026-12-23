@@ -3,5 +3,5 @@
 window.NX = {
   supabaseUrl: "https://dstepfzlhfjrhfcoyzxx.supabase.co",
   supabaseKey: "sb_publishable_24E_XNWah5ucr2hITUcITw_cfIGxzzi",
-  turnstileSiteKey: "0x4AAAAAAG9CS9WF0f0MbUFd"   // leave empty until you set up the captcha, then paste the Turnstile SITE key here
+  turnstileSiteKey: ""   // paste the Cloudflare Turnstile SITE key here later (step 9), or leave empty
 };
