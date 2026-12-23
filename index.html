@@ -486,7 +486,7 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
     <div class="f-col"><h4>Contact</h4><a data-wa href="#">WhatsApp</a><a href="https://www.instagram.com/nx_luxury_hairzz/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@nx_luxury.hairz" target="_blank" rel="noopener">TikTok</a></div>
     <div class="f-col"><h4>Pay in</h4><span>₦ Nigerian Naira</span><span>$ US Dollars</span><span>GH₵ Ghana Cedis</span></div>
   </div>
-  <div class="f-bot"><span>© 2026 NX Luxury Hairs. All rights reserved.</span><a href="#top">Back to top ↑</a></div>
+  <div class="f-bot"><span>© 2026 NX Luxury Hairs. All rights reserved. · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange rates by ExchangeRate-API</a></span><a href="#top">Back to top ↑</a></div>
 </div></footer>
 
 <a class="wa-fab" data-wa href="#" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.3.6 4.4 1.7 6.3L3 29l7.4-2c1.8 1 3.800 1.500 5.600 1.500 7 0 12.600-5.600 12.600-12.500S23 3 16 3zm0 22.800c-1.800 0-3.500-.5-5-1.400l-.4-.2-4.400 1.200 1.200-4.300-.3-.4a10 10 0 0 1-1.500-5.300C5.600 9.900 10.300 5.300 16 5.300s10.400 4.600 10.400 10.200S21.700 25.800 16 25.800zm5.700-7.500c-.3-.2-1.800-.9-2.100-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-1 1.200-.2.200-.4.200-.7.100-1.900-.9-3.100-1.700-4.300-3.700-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.6l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400-.3.300-1.200 1.100-1.200 2.800s1.200 3.300 1.400 3.500c.2.200 2.400 3.700 5.800 5.100 2.100.9 2.900 1 3.900.8.600-.1 1.800-.7 2-1.500.3-.7.300-1.300.2-1.500-.1-.1-.3-.2-.6-.4z"/></svg></a>
@@ -548,8 +548,16 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
 /* WhatsApp: put the shop number here in international format with no plus or spaces, e.g. "2348012345678". */
 let WHATSAPP_NUMBER = "234XXXXXXXXXX";
 /* Exchange rates (mid-market, checked 10 Nov 2026). Update these when rates move. */
-const USD_IN_NGN = 1359, USD_IN_GHS = 11.62;
-const RATES = { NGN:1, USD:1/USD_IN_NGN, GHS:USD_IN_GHS/USD_IN_NGN };
+/* Exchange rates are fetched automatically (cached in the database, refreshed by the server). These numbers are only a fallback. */
+let USD_IN_NGN = 1359, USD_IN_GHS = 11.62, RATE_MARGIN = 2;
+const RATES = { NGN:1, USD:0, GHS:0 };
+function setRates(r){
+  const n=+r.usd_ngn,g=+r.usd_ghs;if(!(n>100&&n<10000&&g>1&&g<100))return false;
+  const m=r.margin===undefined?RATE_MARGIN:Math.min(15,Math.max(0,+r.margin||0));
+  USD_IN_NGN=n;USD_IN_GHS=g;RATE_MARGIN=m;
+  RATES.USD=(1/n)*(1+m/100);RATES.GHS=(g/n)*(1+m/100);return true;
+}
+setRates({usd_ngn:USD_IN_NGN,usd_ghs:USD_IN_GHS});
 const FMT = { NGN:["en-NG",0,"₦"], USD:["en-US",2,"$"], GHS:["en-GH",2,"GH₵"] };
 const NAMES = { NGN:"naira", USD:"dollars", GHS:"cedis" };
 const state = { cur:"NGN" };
@@ -626,7 +634,7 @@ async function loadShop(){
   try{
     const [rows,sets]=await Promise.all([sbGet("products?active=eq.true&order=id.asc&select=*"),sbGet("settings?select=*")]);
     PRODUCTS=rows.map(fromRow);
-    sets.forEach(s=>{if(s.key==="sale")SHOP.sale={...SHOP.sale,...s.value};if(s.key==="shop")SHOP.shop=s.value||{};if(s.key==="payments")SHOP.pay=s.value||{};if(s.key==="options")applyOptions(s.value);if(s.key==="reels"&&Array.isArray(s.value))REELS=s.value.filter(r=>r&&r.url).map(r=>({url:r.url,poster:r.poster||"",t:r.t||"",s:r.s||""}));if(s.key==="brand")SHOP.brand=s.value||{}});
+    sets.forEach(s=>{if(s.key==="sale")SHOP.sale={...SHOP.sale,...s.value};if(s.key==="shop")SHOP.shop=s.value||{};if(s.key==="payments")SHOP.pay=s.value||{};if(s.key==="options")applyOptions(s.value);if(s.key==="rates")setRates(s.value||{});if(s.key==="reels"&&Array.isArray(s.value))REELS=s.value.filter(r=>r&&r.url).map(r=>({url:r.url,poster:r.poster||"",t:r.t||"",s:r.s||""}));if(s.key==="brand")SHOP.brand=s.value||{}});
   }catch(e){console.warn("Using the built-in product list",e)}
 }
 const salePrice=p=>{
@@ -857,7 +865,7 @@ function refreshPay(){
   const b=$("#checkout"),r=$("#rate");
   b.disabled=!pmChoice;
   b.textContent=pmChoice==="flutterwave"?"Pay now":pmChoice==="transfer"?"Get bank details":pmChoice==="whatsapp"?"Send order on WhatsApp":"Checkout";
-  const conv=state.cur==="NGN"?"Prices are set in naira.":`Converted from naira at ₦${USD_IN_NGN.toLocaleString()} per $1`+(state.cur==="GHS"?` and GH₵${USD_IN_GHS} per $1.`:".");
+  const conv=state.cur==="NGN"?"Prices are set in naira.":`Converted from naira at today's rate: ₦${Math.round(USD_IN_NGN).toLocaleString()} per $1`+(state.cur==="GHS"?` and GH₵${USD_IN_GHS.toFixed(2)} per $1.`:".");
   r.textContent=(pmChoice==="transfer"||pmChoice==="whatsapp")&&state.cur!=="NGN"?"Bank transfer and WhatsApp orders are in naira: "+fmt(cartTotal(),"NGN")+".":conv;
 }
 $("#pmBox").addEventListener("change",e=>{if(e.target.name==="pm"){pmChoice=e.target.value;refreshPay()}});
@@ -975,6 +983,8 @@ document.querySelectorAll("[data-count]").forEach(el=>{
   setCur(state.cur);
   if(SB_ON){$("#grid").innerHTML=`<p class="empty" style="grid-column:1/-1">Loading the shop...</p>`;await loadShop()}
   applyShop();renderGrid();setCur(state.cur);
+  if(SB_ON)fetch(CFG.supabaseUrl+"/functions/v1/create-order",{method:"POST",headers:{apikey:CFG.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify({rates:true})})
+    .then(r=>r.ok?r.json():null).then(r=>{if(r&&setRates(r)){renderGrid();setCur(state.cur)}}).catch(()=>{});
 })();
 addEventListener("resize",paintAll);
 </script>
