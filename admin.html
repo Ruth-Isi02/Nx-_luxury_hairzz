@@ -241,11 +241,21 @@ h2.pg{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
           <p id="rlMsg" style="margin:10px 0 0;font-size:12px"></p>
         </div>
         <div class="card wide">
+          <h3>Customer reviews (shown on the website)</h3>
+          <p>Add only real reviews, with the customer's permission. The "What clients say" section appears on the website once you save at least one review, and disappears if the list is empty.</p>
+          <div id="rvList"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn dark" id="rvAdd" type="button">+ Add a review</button>
+            <button class="btn" id="rvSave" type="button">Save reviews</button>
+          </div>
+        </div>
+        <div class="card wide">
           <h3>Backup</h3>
           <p>Download your orders, products and settings. Do this once a month and keep the files somewhere safe (Google Drive, email to yourself). The free Supabase plan does not back up for you.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button class="btn dark" id="bkJson">Download full backup (.json)</button>
             <button class="btn" id="bkCsv">Download orders (.csv, opens in Excel)</button>
+            <button class="btn" id="bkSub">Download email list (.csv)</button>
           </div>
           <p id="bkWhen" style="margin:10px 0 0;font-size:12px"></p>
         </div>
@@ -556,7 +566,7 @@ async function loadSettings(){
     const py={flutterwave:{on:false,publicKey:""},transfer:{on:false,bankName:"",accountName:"",accountNumber:""},...settings.payments};
     $("#flwOn").checked=!!(py.flutterwave&&py.flutterwave.on);$("#flwKey").value=(py.flutterwave&&py.flutterwave.publicKey)||"";
     const t=py.transfer||{};$("#trOn").checked=!!t.on;$("#trBank").value=t.bankName||"";$("#trName").value=t.accountName||"";$("#trNum").value=t.accountNumber||"";
-    initReels();paintBrand();paintRates();
+    initReels();initRv();paintBrand();paintRates();
 
     const sv=settings.options||{};
     $("#optBox").innerHTML=Object.keys(OPTD).map(g=>`<div class="optg"><h4>${OPTN[g]}</h4><div class="optrow">${OPTD[g].map(([k,d])=>{const v=(sv[g]&&sv[g][k]!=null)?sv[g][k]:d;return `<label>${g==="lengths"?k+"″":g==="grams"?k+"g":OPTL[k]||k}<input type="number" step="500" data-g="${g}" data-k="${esc(k)}" value="${v}"></label>`}).join("")}</div></div>`).join("");
@@ -675,8 +685,8 @@ const stamp=()=>new Date().toISOString().slice(0,10);
 function bkNote(){const t=LS.get("nx-backup"),el=$("#bkWhen");if(!el)return;const d=t?Math.floor((Date.now()-new Date(t))/864e5):null;el.textContent=d===null?"No backup downloaded from this browser yet.":"Last backup from this browser: "+(d===0?"today":d+" day"+(d===1?"":"s")+" ago")+".";el.style.color=d===null||d>30?"#b3261e":""}
 async function allRows(t){return api(t+"?select=*&order=id.asc&limit=100000")}
 $("#bkJson").onclick=async()=>{try{
-  const [orders,products,settings]=await Promise.all([allRows("orders"),allRows("products"),api("settings?select=*")]);
-  download("nx-backup-"+stamp()+".json",JSON.stringify({exported:new Date().toISOString(),orders,products,settings},null,1),"application/json");
+  const [orders,products,settings,subscribers]=await Promise.all([allRows("orders"),allRows("products"),api("settings?select=*"),allRows("subscribers").catch(()=>[])]);
+  download("nx-backup-"+stamp()+".json",JSON.stringify({exported:new Date().toISOString(),orders,products,settings,subscribers},null,1),"application/json");
   LS.set("nx-backup",new Date().toISOString());bkNote();toast("Backup downloaded ("+orders.length+" orders)");
 }catch(e){toast(e.message,4000)}};
 const cell=v=>{let s=v==null?"":typeof v==="object"?JSON.stringify(v):String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
@@ -684,6 +694,20 @@ $("#bkCsv").onclick=async()=>{try{
   const o=await allRows("orders"),cols=["ref","created_at","status","payment_method","name","email","phone","address","city","country","currency","total_ngn","expected_minor","paid_minor","paid_at","items","recipient","note"];
   const csv="\ufeff"+[cols.join(","),...o.map(r=>cols.map(c=>cell(c==="items"?(r.items||[]).map(i=>i.qty+" x "+i.name+" ("+i.options+")").join("; "):r[c])).join(","))].join("\r\n");
   download("nx-orders-"+stamp()+".csv",csv,"text/csv");LS.set("nx-backup",new Date().toISOString());bkNote();toast("Orders downloaded");
+}catch(e){toast(e.message,4000)}};
+
+
+/* ---------- reviews + email list ---------- */
+let rvs=[];
+function paintRv(){$("#rvList").innerHTML=rvs.length?rvs.map((r,i)=>`<div class="rl" data-i="${i}" style="grid-template-columns:1fr auto"><div class="rlf"><input data-f="name" value="${esc(r.name)}" placeholder="Customer name" maxlength="40"><input data-f="place" value="${esc(r.place)}" placeholder="City (optional)" maxlength="40"><textarea data-f="text" rows="2" placeholder="What they said" maxlength="400" style="width:100%">${esc(r.text)}</textarea><select data-f="stars">${[5,4,3].map(n=>`<option value="${n}"${(+r.stars||5)===n?" selected":""}>${n} stars</option>`).join("")}</select></div><div class="rlb"><button class="btn" data-rm="1" type="button">Remove</button></div></div>`).join(""):"<p>No reviews yet.</p>"}
+function initRv(){rvs=Array.isArray(settings.reviews)?settings.reviews.map(r=>({...r})):[];paintRv()}
+$("#rvList").addEventListener("input",e=>{const d=e.target.closest(".rl");if(d&&e.target.dataset.f)rvs[+d.dataset.i][e.target.dataset.f]=e.target.value});
+$("#rvList").addEventListener("click",e=>{const d=e.target.closest(".rl");if(d&&e.target.closest("[data-rm]")){rvs.splice(+d.dataset.i,1);paintRv()}});
+$("#rvAdd").onclick=()=>{rvs.push({name:"",place:"",text:"",stars:5});paintRv()};
+$("#rvSave").onclick=()=>saveSetting("reviews",rvs.filter(r=>(r.text||"").trim()).map(r=>({name:(r.name||"").trim(),place:(r.place||"").trim(),text:r.text.trim(),stars:+r.stars||5})),"Reviews saved");
+$("#bkSub").onclick=async()=>{try{
+  const r=await allRows("subscribers");
+  download("nx-email-list-"+stamp()+".csv","\ufeff"+["email,joined",...r.map(x=>cell(x.email)+","+cell(x.created_at))].join("\r\n"),"text/csv");toast("Email list downloaded ("+r.length+")");
 }catch(e){toast(e.message,4000)}};
 
 /* ---------- start ---------- */
