@@ -10,7 +10,13 @@
 <meta property="og:title" content="NX Luxury Hairs">
 <meta property="og:description" content="Luxury wigs, bundles, closures and frontals. Pay in naira, dollars or cedis.">
 <meta property="og:image" content="https://ruth-isi02.github.io/Nx_luxury_hairzz/media/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NX Luxury Hairs | Wigs, Bundles, Closures &amp; Frontals">
+<meta name="twitter:description" content="Luxury wigs, bundles, closures and frontals. Pay in naira, dollars or cedis.">
+<meta property="og:site_name" content="NX Luxury Hairs">
 <link rel="icon" href="media/logo.png">
+<link rel="apple-touch-icon" href="media/logo.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"NX Luxury Hairs","description":"Luxury wigs, bundles, closures and frontals.","sameAs":["https://www.instagram.com/nx_luxury_hairzz/","https://www.tiktok.com/@nx_luxury.hairz"]}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}
@@ -239,7 +245,7 @@ form.news input:focus{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes ping{to{transform:scale(1.6);opacity:0}}
 footer{position:relative;background:var(--ink);color:#d8c9bd;padding-block:64px calc(40px + env(safe-area-inset-bottom,0px));font-size:14px;border-top:4px solid var(--gold);overflow:hidden}
 footer::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(236,201,107,.16),transparent 65%);right:-160px;top:-200px}
-.f-top{position:relative;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:36px}
+.f-top{position:relative;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:30px}
 .f-logo{width:170px;height:auto;display:block;margin-bottom:16px;border-radius:16px;border:1px solid rgba(236,201,107,.45)}
 .f-brand p{max-width:34ch;color:#b9a898}
 .f-col h4{margin:0 0 14px;font:800 12px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
@@ -376,6 +382,36 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* launch additions: help pages, FAQ, reviews, hair guide */
+.info{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,17,14,.6);backdrop-filter:blur(4px)}
+.info-box{position:relative;background:var(--white);color:var(--ink);width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:22px;padding:30px max(24px,3vw) 28px;border:1px solid var(--line)}
+.info-box h2{font-size:clamp(28px,4vw,38px);margin:0 0 6px}
+.info-box h3{font-size:18px;margin:22px 0 6px}
+.info-box p,.info-box li{color:#3c2f27;font-size:15px}
+.info-box ul{padding-left:20px;margin:6px 0}
+.info-box .upd{font-size:12px;color:var(--mute);margin:0 0 10px}
+.info-x{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:22px;line-height:1}
+.info-x:hover{background:var(--gold-grad)}
+.lenrow{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;margin:5px 0;font-size:13px}
+.lenrow i{display:block;height:12px;border-radius:99px;background:var(--gold-grad)}
+.lenrow span{display:block;margin-top:2px;color:var(--mute);font-size:12px}
+.gtab{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;font-size:14px}
+.gtab b{color:var(--goldd)}
+.faq details{border-bottom:1px solid var(--line);padding:14px 2px}
+.faq summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:14px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--goldd);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{margin:10px 0 0;color:#3c2f27}
+.rvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.rv{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px}
+.rv .st{color:var(--gold);letter-spacing:2px}
+.rv p{margin:8px 0 10px}
+.rv small{color:var(--mute);font-weight:700}
+.legal{font-size:12px;color:var(--mute);margin:10px 0 0}
+.legal a,.secure a{text-decoration:underline;cursor:pointer}
+@media(max-width:640px){.gtab{grid-template-columns:1fr}.gtab b{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -472,10 +508,24 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
   </div>
 </div></section>
 
+<section id="reviews" style="padding-top:0" hidden><div class="wrap">
+  <p class="eyebrow">Happy customers</p>
+  <h2 style="font-size:clamp(32px,4.5vw,56px);margin:16px 0 22px">What clients <em class="g">say.</em></h2>
+  <div class="rvgrid" id="rvGrid"></div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+  <p class="eyebrow">Questions</p>
+  <h2 style="font-size:clamp(32px,4.5vw,56px);margin:16px 0 22px">Quick <em class="g">answers.</em></h2>
+  <div class="faq" id="faqList"></div>
+  <p class="legal">Can't find your answer? <a data-wa href="#">Message us on WhatsApp</a>. See also <a data-info="delivery" href="#">Delivery</a>, <a data-info="returns" href="#">Returns</a> and the <a data-info="guide" href="#">Hair guide</a>.</p>
+</div></section>
+
 <section style="padding-top:0"><div class="wrap">
   <p class="eyebrow">Stay in the loop</p>
   <h2 style="font-size:clamp(32px,4.5vw,56px);margin:16px 0 22px">Be first to every <em class="g">restock.</em></h2>
   <form class="news" id="news"><label for="em" style="position:absolute;left:-9999px">Email</label><input id="em" type="email" placeholder="you@email.com" required><button class="btn btn-dark" type="submit">Notify me</button></form>
+  <p class="legal">We only email about restocks and offers. To stop, message us on WhatsApp. See our <a data-info="privacy" href="#">Privacy policy</a>.</p>
 </div></section>
 </main>
 
@@ -484,12 +534,14 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
     <div class="f-brand"><img class="f-logo" src="media/logo-wordmark.png" alt="NX Luxury Hairs"><p>Luxury wigs, bundles, closures and frontals. Pay in naira, dollars or cedis.</p></div>
     <div class="f-col"><h4>Shop</h4><a href="#shop" data-f="wigs">Wigs</a><a href="#shop" data-f="bundles">Bundles</a><a href="#shop" data-f="closures">Closures &amp; Frontals</a><a href="#shop" data-f="colored">Colored</a></div>
     <div class="f-col"><h4>Contact</h4><a data-wa href="#">WhatsApp</a><a href="https://www.instagram.com/nx_luxury_hairzz/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@nx_luxury.hairz" target="_blank" rel="noopener">TikTok</a></div>
+    <div class="f-col"><h4>Help</h4><a data-info="delivery" href="#">Delivery</a><a data-info="returns" href="#">Returns &amp; exchanges</a><a data-info="guide" href="#">Hair guide</a><a href="#faq">FAQ</a><a data-info="privacy" href="#">Privacy</a><a data-info="terms" href="#">Terms</a></div>
     <div class="f-col"><h4>Pay in</h4><span>₦ Nigerian Naira</span><span>$ US Dollars</span><span>GH₵ Ghana Cedis</span></div>
   </div>
   <div class="f-bot"><span>© 2026 NX Luxury Hairs. All rights reserved. · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange rates by ExchangeRate-API</a></span><a href="#top">Back to top ↑</a></div>
 </div></footer>
 
 <a class="wa-fab" data-wa href="#" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.3.6 4.4 1.7 6.3L3 29l7.4-2c1.8 1 3.800 1.500 5.600 1.500 7 0 12.600-5.600 12.600-12.500S23 3 16 3zm0 22.800c-1.800 0-3.500-.5-5-1.400l-.4-.2-4.400 1.200 1.200-4.300-.3-.4a10 10 0 0 1-1.500-5.300C5.600 9.900 10.300 5.300 16 5.300s10.400 4.600 10.400 10.200S21.700 25.800 16 25.800zm5.700-7.500c-.3-.2-1.800-.9-2.100-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-1 1.200-.2.200-.4.200-.7.100-1.900-.9-3.100-1.700-4.300-3.700-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.6l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400-.3.300-1.200 1.100-1.200 2.800s1.200 3.300 1.400 3.500c.2.200 2.400 3.700 5.800 5.100 2.100.9 2.900 1 3.900.8.600-.1 1.800-.7 2-1.500.3-.7.300-1.300.2-1.500-.1-.1-.3-.2-.6-.4z"/></svg></a>
+<div class="info" id="info" hidden role="dialog" aria-modal="true" aria-label="Help"><div class="info-box"><button class="info-x" type="button" aria-label="Close">&times;</button><div id="infoBody"></div></div></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true">
   <div class="drawer-head"><h2>Your cart</h2><button class="x" id="closeCart" aria-label="Close cart">×</button></div>
@@ -521,7 +573,7 @@ footer::before{content:"";position:absolute;width:520px;height:520px;border-radi
     <p class="rate" id="rate"></p>
     <div id="cap" style="margin:12px 0 0;min-height:0"></div>
     <button class="btn btn-dark" id="checkout" type="submit">Checkout</button>
-    <p class="secure">Your details are only used to deliver your order.</p>
+    <p class="secure">Your details are only used to deliver your order. By ordering you agree to our <a data-info="terms" href="#">Terms</a>, <a data-info="delivery" href="#">Delivery</a> and <a data-info="returns" href="#">Returns</a> policies.</p>
   </form>
   <div class="done" id="doneBox" hidden></div>
 </aside>
@@ -634,7 +686,7 @@ async function loadShop(){
   try{
     const [rows,sets]=await Promise.all([sbGet("products?active=eq.true&order=id.asc&select=*"),sbGet("settings?select=*")]);
     PRODUCTS=rows.map(fromRow);
-    sets.forEach(s=>{if(s.key==="sale")SHOP.sale={...SHOP.sale,...s.value};if(s.key==="shop")SHOP.shop=s.value||{};if(s.key==="payments")SHOP.pay=s.value||{};if(s.key==="options")applyOptions(s.value);if(s.key==="rates")setRates(s.value||{});if(s.key==="reels"&&Array.isArray(s.value))REELS=s.value.filter(r=>r&&r.url).map(r=>({url:r.url,poster:r.poster||"",t:r.t||"",s:r.s||""}));if(s.key==="brand")SHOP.brand=s.value||{}});
+    sets.forEach(s=>{if(s.key==="sale")SHOP.sale={...SHOP.sale,...s.value};if(s.key==="shop")SHOP.shop=s.value||{};if(s.key==="payments")SHOP.pay=s.value||{};if(s.key==="options")applyOptions(s.value);if(s.key==="rates")setRates(s.value||{});if(s.key==="reviews"&&Array.isArray(s.value))SHOP.reviews=s.value;if(s.key==="reels"&&Array.isArray(s.value))REELS=s.value.filter(r=>r&&r.url).map(r=>({url:r.url,poster:r.poster||"",t:r.t||"",s:r.s||""}));if(s.key==="brand")SHOP.brand=s.value||{}});
   }catch(e){console.warn("Using the built-in product list",e)}
 }
 const salePrice=p=>{
@@ -649,7 +701,7 @@ const priceHTML=(b,w)=>w?`<s>${fmt(w)}</s> ${fmt(b)}`:fmt(b);
 function applyShop(){
   const s=SHOP.sale,bar=$("#saleBar");
   if(s.on){bar.textContent=s.text||("Sale on now: "+s.percent+"% off");bar.hidden=false}else bar.hidden=true;
-  updateWa();renderPay();applyBrand();buildReels();
+  updateWa();renderPay();applyBrand();buildReels();buildReviews();
 }
 function applyBrand(){
   const b=SHOP.brand||{};
@@ -688,6 +740,74 @@ function paintAll(){document.querySelectorAll("canvas[data-art]").forEach(cv=>dr
 
 /* render */
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ===== Help pages. CONFIRM THE VALUES BELOW WITH THE OWNER before launch: they are what customers will be told. ===== */
+const POLICY={
+  processing:"2 to 5 working days",
+  lagos:"1 to 3 working days",
+  nigeria:"3 to 7 working days",
+  intl:"5 to 14 working days by courier",
+  fees:"Delivery fees depend on your location and the size of the order. We tell you the exact fee on WhatsApp before you pay for delivery.",
+  returnWindow:"48 hours",
+  updated:"December 2026"
+};
+const INFO={
+delivery:()=>`<h2>Delivery</h2><p class="upd">Last updated ${POLICY.updated}</p>
+<h3>Processing</h3><p>Orders are prepared and dispatched within ${POLICY.processing} after payment is confirmed. Custom or made-to-order units may take longer. We will tell you on WhatsApp.</p>
+<h3>Where we deliver</h3><ul><li><b>Lagos:</b> ${POLICY.lagos} after dispatch</li><li><b>Other Nigerian states (nationwide):</b> ${POLICY.nigeria} after dispatch</li><li><b>Ghana and international:</b> ${POLICY.intl}</li></ul>
+<h3>Delivery fees</h3><p>${POLICY.fees}</p>
+<h3>Tracking and contact</h3><p>After you order you get an order reference (like NX-123456). Message us on WhatsApp with that reference to get updates on your order at any time.</p>
+<h3>Customs and duties</h3><p>For international orders, import duties or taxes charged by your country are the buyer's responsibility.</p>`,
+returns:()=>`<h2>Returns &amp; exchanges</h2><p class="upd">Last updated ${POLICY.updated}</p>
+<h3>Wrong or damaged item</h3><p>If you receive the wrong item or a damaged one, message us on WhatsApp within ${POLICY.returnWindow} of delivery with your order reference and clear photos or an unboxing video. We will arrange a replacement or a refund once we have checked it.</p>
+<h3>Exchanges and change of mind</h3><p>We can consider exchanges within ${POLICY.returnWindow} of delivery if the hair is unworn, unwashed, uncut, not coloured or styled, with the lace untouched and the packaging and tags intact.</p>
+<h3>What we cannot take back</h3><ul><li>Hair that has been worn, washed, cut, coloured, bleached or customised</li><li>Custom or made-to-order units, unless they arrive wrong or damaged</li><li>Items returned without contacting us first</li></ul>
+<h3>Refunds</h3><p>Approved refunds go back to the original payment method or by bank transfer, after the item has been received and checked. The delivery fee is not refunded unless the mistake was ours.</p>
+<h3>How to start</h3><p><a data-wa href="#">Message us on WhatsApp</a> with your order reference.</p>`,
+privacy:()=>`<h2>Privacy policy</h2><p class="upd">Last updated ${POLICY.updated}</p>
+<h3>What we collect</h3><p>When you order we collect your name, email, phone number, delivery address and what you ordered. If you join the list we collect your email address.</p>
+<h3>How we use it</h3><p>To process and deliver your order, to contact you about it, to keep our records, and, if you joined the list, to tell you about restocks and offers.</p>
+<h3>Payments</h3><p>Card and online payments are handled by Flutterwave. We never see or store your card details. For bank transfers we only see the transfer you send us.</p>
+<h3>Who sees your data</h3><p>Your details are stored securely with our database provider (Supabase). We share your name, phone number and address with the delivery company only so they can deliver. We do not sell your data.</p>
+<h3>Your choices</h3><p>You can ask us on <a data-wa href="#">WhatsApp</a> to see, correct or delete your details, or to remove you from the email list.</p>`,
+terms:()=>`<h2>Terms of sale</h2><p class="upd">Last updated ${POLICY.updated}</p>
+<h3>Prices and currency</h3><p>Prices are set in naira. If you choose dollars or cedis, the amount is converted from naira at the day's exchange rate, shown at checkout, and that is the amount you pay.</p>
+<h3>Orders and payment</h3><p>An order is confirmed once payment is received. Bank transfer orders are confirmed after we see the payment. We may cancel an order if an item is unavailable or a price was shown in error, and we will refund anything you paid.</p>
+<h3>Product descriptions</h3><p>Hair is natural and varies slightly in shade, texture and density. Photos and videos are a guide. See the <a data-info="guide" href="#">Hair guide</a> for lengths and textures.</p>
+<h3>Delivery, returns, privacy</h3><p>These are covered in our <a data-info="delivery" href="#">Delivery</a>, <a data-info="returns" href="#">Returns</a> and <a data-info="privacy" href="#">Privacy</a> pages, and form part of these terms.</p>
+<h3>Liability</h3><p>We are not responsible for delays caused by couriers or events outside our control, or for damage caused by styling, colouring or installing the hair. Nothing here limits your legal rights.</p>
+<h3>Law</h3><p>These terms are governed by the laws of the Federal Republic of Nigeria.</p>`,
+guide:()=>{
+  const L=[[10,"around the chin"],[12,"neck"],[14,"shoulder"],[16,"collarbone to armpit"],[18,"mid-back"],[20,"bra strap"],[22,"lower back"],[24,"waist"],[26,"hip"],[28,"below the hip"],[30,"thigh"]];
+  return `<h2>Hair guide</h2><p class="upd">Lengths are a guide. Where they fall depends on your height, and curly hair looks shorter than it is.</p>
+<h3>Length (inches)</h3>`+L.map(([n,t])=>`<div class="lenrow"><b>${n}&Prime;</b><div><i style="width:${Math.round(n/30*100)}%"></i><span>${t}</span></div></div>`).join("")+`
+<h3>Textures</h3><div class="gtab"><b>Straight</b><span>Sleek and smooth, shows length fully.</span><b>Body wave</b><span>Loose, soft S-waves with natural bounce.</span><b>Deep wave</b><span>Defined, tighter waves that hold their pattern.</span><b>Loose wave</b><span>Relaxed, flowing waves.</span><b>Curly</b><span>Bouncy curls. Looks 2 to 3 inches shorter than its stretched length.</span></div>
+<h3>Density</h3><p>Density is how full the hair is. Higher density looks fuller and heavier. If you are unsure, ask us which suits your head size and the look you want.</p>
+<h3>Lace</h3><div class="gtab"><b>Frontal (13x4, 13x6)</b><span>Lace across the front from ear to ear, for versatile parting and a natural hairline.</span><b>Closure (4x4, 5x5)</b><span>Smaller lace piece for a set parting.</span><b>HD or transparent lace</b><span>Very thin lace that blends into the skin.</span></div>
+<p style="margin-top:16px"><a data-wa data-msg="Hi NX Luxury Hairs, I need help choosing a length and style." href="#">Not sure what to pick? Ask us on WhatsApp.</a></p>`}
+};
+const FAQ=[
+ ["How long does delivery take?",()=>`Orders are prepared within ${POLICY.processing}. Delivery then takes ${POLICY.lagos} in Lagos and ${POLICY.nigeria} to other states. See <a data-info="delivery" href="#">Delivery</a>.`],
+ ["Do you deliver outside Nigeria?",()=>`Yes. We ship to Ghana and internationally (${POLICY.intl}). You can pay in dollars or cedis.`],
+ ["How do I pay?",()=>`By card or online payment through Flutterwave, by bank transfer, or by ordering through WhatsApp. Bank transfer orders are confirmed once we see your payment.`],
+ ["Is the hair human hair?",()=>`Ask us on WhatsApp about the exact hair type of the item you want before you order, and we will confirm it for you.`],
+ ["What length should I choose?",()=>`Open the <a data-info="guide" href="#">Hair guide</a> to see where each length falls on the body. Curly textures look shorter than they are.`],
+ ["Can I customise a wig?",()=>`Yes. Choose your length, density, lace and colour on the product, or message us on WhatsApp for something custom.`],
+ ["How do I look after my wig?",()=>`Wash gently with sulphate-free products, detangle from the ends up, let it air dry, and store it on a stand or in a bag. Heat and bleach shorten its life. Message us if you would like a full care guide.`],
+ ["What if my order is wrong or damaged?",()=>`Message us within ${POLICY.returnWindow} of delivery with your order reference and photos. See <a data-info="returns" href="#">Returns</a>.`],
+ ["How do I track my order?",()=>`Send your order reference (like NX-123456) to us on WhatsApp and we will update you.`]
+];
+function buildFaq(){$("#faqList").innerHTML=FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${a()}</p></details>`).join("")}
+function buildReviews(){
+  const r=Array.isArray(SHOP.reviews)?SHOP.reviews.filter(x=>x&&x.text):[];
+  const sec=$("#reviews");sec.hidden=!r.length;
+  $("#rvGrid").innerHTML=r.map(x=>{const n=Math.max(1,Math.min(5,+x.stars||5));return `<div class="rv"><div class="st" aria-label="${n} out of 5">${"★".repeat(n)}${"☆".repeat(5-n)}</div><p>${esc(x.text)}</p><small>${esc(x.name||"Customer")}${x.place?", "+esc(x.place):""}</small></div>`}).join("");
+}
+function openInfo(k){const f=INFO[k];if(!f)return;$("#infoBody").innerHTML=f();updateWa();const b=$("#info");b.hidden=false;b.querySelector(".info-box").scrollTop=0;document.body.style.overflow="hidden"}
+function closeInfo(){$("#info").hidden=true;document.body.style.overflow=""}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-info]");if(a){e.preventDefault();openInfo(a.dataset.info);return}if(e.target.closest(".info-x")||e.target===$("#info"))closeInfo()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#info").hidden)closeInfo()});
+buildFaq();
 const IMG=(src,cls="slot-media",pos="")=>`<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" ${pos?`style="object-position:${pos}"`:""} onerror="this.remove()">`;
 $("#cats").innerHTML=CATS.map((c,i)=>`<a class="cat" href="#shop" data-f="${c.id}"><canvas data-art='${JSON.stringify({p:c.p,type:c.type,seed:i+3,count:i===0?60:34})}'></canvas>${IMG(c.img,"cm",c.pos)}<span class="go">→</span><div><h3>${c.name}</h3><span>${c.note}</span></div></a>`).join("");
 $("#chips").innerHTML=[{id:"all",name:"All"},...CATS].map(c=>`<button class="chip" data-f="${c.id}" aria-pressed="${c.id==="all"}">${c.name}</button>`).join("");
@@ -891,7 +1011,7 @@ function payFlutterwave(row,items){
     customizations:{title:"NX Luxury Hairs",description:"Order "+row.ref,logo:(SHOP.brand&&SHOP.brand.logo)||new URL("media/logo.png",location.href).href},
     callback:function(d){
       try{modal.close()}catch(x){}
-      if(d&&/success|complet/i.test(d.status||"")){finishOrder();openCart(false);toast("Payment received. Reference "+row.ref+". We will message you to confirm delivery.",8000)}
+      if(d&&/success|complet/i.test(d.status||"")){finishOrder();showDone(`<p class="lab" style="margin-top:14px">Order ${esc(row.ref)}</p><h3>Thank you, payment received</h3><p>We are confirming your payment now. Your order reference is <b>${esc(row.ref)}</b>. Please keep it. Flutterwave also emails you a payment receipt.</p><p class="rate">We will message you on ${esc(row.phone||"your phone")} about delivery. To ask about your order any time, send the reference on WhatsApp.</p><a class="btn btn-gold" style="width:100%" data-wa data-msg="Hi NX Luxury Hairs, I just paid for order ${esc(row.ref)}." href="#">Message us on WhatsApp</a>`)}
       else toast("The payment was not completed. Your cart is saved.",5000);
     },
     onclose:function(){toast("Payment window closed. Your cart is saved.")}
@@ -949,7 +1069,14 @@ $("#coForm").addEventListener("submit",async e=>{
 });
 $("#q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderGrid()});
 $("#sort").addEventListener("change",e=>{sortBy=e.target.value;renderGrid()});
-$("#news").addEventListener("submit",e=>{e.preventDefault();e.target.reset();toast("You're on the list")});
+$("#news").addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target,btn=f.querySelector("button"),em=$("#em").value.trim().toLowerCase();
+  if(!SB_ON){toast("Sign-up is not available right now. Message us on WhatsApp.",4500);return}
+  btn.disabled=true;
+  try{const r=await fetch(CFG.supabaseUrl+"/rest/v1/subscribers",{method:"POST",headers:{...sbHead(),Prefer:"return=minimal"},body:JSON.stringify({email:em})});
+    if(r.ok||r.status===409){f.reset();toast("You're on the list")}else throw new Error("HTTP "+r.status)}
+  catch(x){toast("We could not sign you up. Please try again.",4500)}
+  btn.disabled=false});
 
 /* motion */
 function bindTilt(){
