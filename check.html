@@ -32,7 +32,8 @@ document.getElementById("go").onclick=async()=>{
   const p=await get("products?select=id&active=eq.true");
   row(p.ok?"Active products visible to customers: "+p.j.length:"Cannot read products (status "+p.status+")",p.ok&&p.j.length?"ok":"bad",p.ok&&!p.j.length?"Add a product in the admin.":"");
   const o=await get("orders?select=id&limit=1");
-  row(o.ok&&Array.isArray(o.j)&&o.j.length===0?"Customers cannot read orders (good)":"Orders may be readable by the public","warn".replace("warn",o.ok&&Array.isArray(o.j)&&o.j.length===0?"ok":"bad"),"Expected an empty list. If you see orders, run update-3.sql.");
+  const oGood=(o.ok&&Array.isArray(o.j)&&o.j.length===0)||o.status===401||o.status===403;
+  row(oGood?"Customers cannot read orders (good)":"Orders may be readable by the public",oGood?"ok":"bad","If you see orders here, run update-3.sql and update-4.sql.");
   let f;
   try{const r=await fetch(url+"/functions/v1/create-order",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({check:true})});const t=await r.text();f={status:r.status,j:(()=>{try{return JSON.parse(t)}catch(e){return t}})()}}catch(e){f={status:0,j:String(e)}}
   if(f.status===404){row("The create-order function does not exist","bad","Supabase > Edge Functions > deploy create-order (the newest code).");return}
