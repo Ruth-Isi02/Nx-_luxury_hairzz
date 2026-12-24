@@ -256,6 +256,7 @@ h2.pg{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
             <button class="btn dark" id="bkJson">Download full backup (.json)</button>
             <button class="btn" id="bkCsv">Download orders (.csv, opens in Excel)</button>
             <button class="btn" id="bkSub">Download email list (.csv)</button>
+            <button class="btn" id="bkPdf">Orders report (PDF)</button>
           </div>
           <p id="bkWhen" style="margin:10px 0 0;font-size:12px"></p>
         </div>
@@ -519,7 +520,7 @@ function closeForm(){$("#pScrim").hidden=true;$("#pForm").hidden=true}
 $("#pfClose").onclick=$("#pfCancel").onclick=$("#pScrim").onclick=closeForm;
 $("#pfCat").addEventListener("change",()=>{const c=$("#pfCat").value,b=$(`#pfCats input[value="${c}"]`);if(b)b.checked=true});
 $("#pfImg").addEventListener("input",()=>setPrev($("#pfImg").value.trim()));
-function shrink(file,max=1100,type="image/jpeg"){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error("Could not process that photo"))},type,.86)};im.onerror=()=>rej(new Error("That file is not a photo this browser can read"));im.src=u})}
+function shrink(file,max=1800,type="image/jpeg"){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error("Could not process that photo"))},type,.92)};im.onerror=()=>rej(new Error("That file is not a photo this browser can read"));im.src=u})}
 $("#pfFile").addEventListener("change",async()=>{
   const f=$("#pfFile").files[0];if(!f)return;const note=$("#pfImgNote");note.textContent="Uploading photo...";
   try{
@@ -696,6 +697,16 @@ $("#bkCsv").onclick=async()=>{try{
   download("nx-orders-"+stamp()+".csv",csv,"text/csv");LS.set("nx-backup",new Date().toISOString());bkNote();toast("Orders downloaded");
 }catch(e){toast(e.message,4000)}};
 
+
+
+$("#bkPdf").onclick=async()=>{try{
+  const o=await allRows("orders"),w=window.open("","_blank");
+  if(!w){toast("Allow pop-ups for this page, then try again.",4000);return}
+  const money=r=>r.currency&&r.currency!=="NGN"&&r.expected_minor?(r.currency+" "+(r.expected_minor/100).toLocaleString()):"₦"+Number(r.total_ngn||0).toLocaleString();
+  const rows=o.slice().reverse().map(r=>`<tr><td>${esc(r.ref)}</td><td>${esc(String(r.created_at||"").slice(0,10))}</td><td>${esc(r.status)}</td><td>${esc(r.name)}<br>${esc(r.phone)}<br>${esc(r.email)}</td><td>${esc([r.address,r.city,r.country].filter(Boolean).join(", "))}</td><td>${(r.items||[]).map(i=>esc(i.qty+" x "+i.name+" ("+i.options+")")).join("<br>")}</td><td>${esc(money(r))}</td></tr>`).join("");
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>NX orders ${stamp()}</title><style>body{font:12px Arial,sans-serif;margin:20px}h1{font-size:18px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px;vertical-align:top;text-align:left}th{background:#eee}tr{page-break-inside:avoid}</style><h1>NX Luxury Hairs: orders report, ${stamp()} (${o.length} orders)</h1><table><thead><tr><th>Ref</th><th>Date</th><th>Status</th><th>Customer</th><th>Address</th><th>Items</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`);
+  w.document.close();setTimeout(()=>w.print(),400);
+}catch(e){toast(e.message,4000)}};
 
 /* ---------- reviews + email list ---------- */
 let rvs=[];
